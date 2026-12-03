@@ -310,7 +310,7 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 		
 		VoteCount voteCount = vote(reviewCase, state, participating, emergency, random);
 		EmergencyProcedure emergencyProcedure = emergencyProcedure(reviewCase, emergency, initialMeritsReview, voteCount, participating.size(), random);
-		EmergencyOrder emergencyOrder = emergencyOrder(reviewCase, emergencyProcedure, voteCount, participating.size(), random);
+		EmergencyOrder emergencyOrder = emergencyOrder(reviewCase, emergencyProcedure, voteCount, random);
 		boolean meritsReview = initialMeritsReview || emergencyProcedure.meritsAccelerated();
 		if (quorumFailure) {
 			meritsReview = false;
@@ -401,16 +401,14 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 		double publicConfidence = publicConfidence(legitimacy, emergencyLegitimacyRisk, partisanAlignment, strategicResponse);
 		double administrativeCost = administrativeCost(reviewCase, emergencyProcedure, enBanc, crossDisagreement, councilWarning);
 		
-		boolean emergencyDenied = emergency
+		boolean interimReliefUnobtained = emergency
 				&& reviewCase.requestedEmergencyRelief() > 0.42
-				&& !shadowRelief
-				&& !emergencyProcedure.temporaryStay()
-				&& !emergencyProcedure.meritsAccelerated();
+				&& !emergencyOrder.granted();
 		state.applyDecision(
 				precedentShift,
 				conflict,
 				invalidated,
-				emergencyDenied,
+				interimReliefUnobtained,
 				shadowRelief,
 				emergencyProcedure.reasonedOrder(),
 				emergencyProcedure.meritsAccelerated(),
@@ -772,15 +770,12 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 			ReviewCase reviewCase,
 			EmergencyProcedure emergencyProcedure,
 			VoteCount voteCount,
-			int participating,
 			Random random
 	) {
 		if (emergencyProcedure.stage() == EmergencyProcedureStage.NONE) {
 			return EmergencyOrder.none();
 		}
-		boolean granted = emergencyProcedure.temporaryStay()
-				|| emergencyProcedure.meritsAccelerated()
-				|| emergencyProcedure.stage() == EmergencyProcedureStage.SHADOW_STAY;
+		boolean granted = emergencyProcedure.temporaryStay();
 		boolean explanation = emergencyProcedure.reasonedOrder()
 				|| design.emergencyDocketRule() != EmergencyDocketRule.OPEN_EMERGENCY
 				|| random.nextDouble() < 0.18 + reviewCase.publicAttention() * 0.20;

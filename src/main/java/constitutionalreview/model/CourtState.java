@@ -56,7 +56,7 @@ public final class CourtState
 			double precedentShift,
 			double conflict,
 			boolean invalidated,
-			boolean emergencyDenied,
+			boolean interimReliefUnobtained,
 			boolean shadowRelief,
 			boolean reasonedEmergencyOrder,
 			boolean meritsAccelerated,
@@ -101,7 +101,7 @@ public final class CourtState
 		);
 		executiveEmergencyStrategy = Values.clamp01(
 				executiveEmergencyStrategy * 0.68
-						+ (emergencyDenied ? 0.16 : 0.0)
+						+ (interimReliefUnobtained ? 0.16 : 0.0)
 						+ (executiveEmergencyFlood ? 0.10 : 0.0)
 						+ (shadowRelief ? 0.07 : 0.0)
 						+ emergencyDownstreamEffect * 0.12
@@ -136,7 +136,7 @@ public final class CourtState
 		emergencyIncentiveLearning = Values.clamp01(
 				emergencyIncentiveLearning * 0.70
 						+ (shadowRelief ? 0.16 : 0.0)
-						+ (emergencyDenied ? 0.06 : 0.0)
+						+ (interimReliefUnobtained ? 0.06 : 0.0)
 						+ emergencyDownstreamEffect * 0.16
 						+ executiveDefianceRisk * 0.06
 						+ repeatPlayerAdvantage * 0.04

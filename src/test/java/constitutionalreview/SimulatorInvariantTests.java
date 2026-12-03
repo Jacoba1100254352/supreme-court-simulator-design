@@ -37,6 +37,34 @@ public final class SimulatorInvariantTests
 			TestSupport.check(Math.abs(a.directionalScore() - b.directionalScore()) < 0.000_000_1, "directional score should be deterministic");
 			checkReport(a);
 		}
+
+		checkEmergencyReliefAndMeritsRouting(simulator);
+	}
+
+	private static void checkEmergencyReliefAndMeritsRouting(Simulator simulator) {
+		List<ScenarioReport> reports = simulator.compare(
+				ScenarioCatalog.scenariosForKeys(List.of("current-us-like", "emergency-restraint-court", "automatic-merits-follow-up")),
+				WorldSpec.baseline(48, LegislativeOutputProfile.neutral()),
+				20,
+				20260501L
+		);
+		ScenarioReport current = reports.get(0);
+		ScenarioReport restraint = reports.get(1);
+		ScenarioReport automatic = reports.get(2);
+
+		// A case can go directly to merits even though the applicant receives no stay.
+		// United States v. Texas, No. 22A17 (July 21, 2022), is an example.
+		TestSupport.check(restraint.meritsAccelerationRate() > 0.0, "restraint must exercise the accelerated merits path");
+		TestSupport.check(restraint.emergencyGrantRate() == 0.0, "accelerated merits alone do not grant interim relief");
+		TestSupport.check(current.emergencyGrantRate() > 0.0 && current.shadowReliefRate() > 0.0,
+				"an operative shadow stay still grants interim relief");
+		TestSupport.check(automatic.emergencyGrantRate() > 0.0
+						&& automatic.emergencyGrantRate() < automatic.meritsAccelerationRate(),
+				"automatic follow-up can accelerate cases with and without interim relief");
+		for (ScenarioReport report : reports) {
+			TestSupport.check(report.emergencyGrantRate() == report.temporaryStayRate(),
+					"each modeled grant must supply a stay");
+		}
 	}
 	
 	private static void checkReport(ScenarioReport report) {

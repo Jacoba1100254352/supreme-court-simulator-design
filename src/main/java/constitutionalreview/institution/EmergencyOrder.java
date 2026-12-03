@@ -4,6 +4,10 @@ package constitutionalreview.institution;
 import constitutionalreview.model.EmergencyMeritsFollowThrough;
 
 
+/**
+ * The simulated emergency order. A grant supplies interim relief that changes
+ * the operative legal position. Merits routing is recorded independently.
+ */
 public record EmergencyOrder(
 		boolean granted,
 		boolean explanationProvided,
