@@ -69,6 +69,7 @@ INCLUDE_PATHS = [
     "tools/import_deep_research_synthesis.py",
     "tools/refresh_calibration_sources.py",
     "tools/analyze_emergency_study.py",
+    "tools/invited_briefs.py",
     "tools/cumulative_emergency.py",
     "tools/retrieve_emergency_dockets.py",
     "tools/retrieve_emergency_filings.py",
