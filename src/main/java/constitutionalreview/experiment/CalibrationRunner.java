@@ -348,7 +348,7 @@ public final class CalibrationRunner
 			       .append(format(target.observed())).append(',')
 			       .append(format(target.min())).append(',')
 			       .append(format(target.max())).append(',')
-			       .append(format(target.sourceMedian())).append(',')
+			       .append(target.sourceObservations() == 0 ? "" : format(target.sourceMedian())).append(',')
 			       .append(target.sourceObservations()).append(',')
 			       .append(Values.csv(target.sourceTermRange())).append(',')
 			       .append(Values.csv(target.rangeBasis())).append(',')
@@ -373,7 +373,7 @@ public final class CalibrationRunner
 		long passed = targets.stream().filter(CalibrationTarget::pass).count();
 		StringBuilder builder = new StringBuilder();
 		builder.append("# Historical Calibration Baseline v4\n\n");
-		builder.append("This diagnostic combines source ranges widened by tolerances with internal model bounds. The emergency mechanism checks use only the original fallback bounds. A pass records range membership and supplies no out-of-sample accuracy estimate.\n\n");
+		builder.append("This diagnostic combines source ranges widened by tolerances with internal model bounds. The emergency mechanism checks use only the original fallback bounds. The CSV field observed holds the simulated value. A blank source median means there are no source observations. A pass records range membership and supplies no out-of-sample accuracy estimate.\n\n");
 		builder.append("## Run Configuration\n\n");
 		builder.append("- runs: ").append(runs).append('\n');
 		builder.append("- cases per run: ").append(casesPerRun).append('\n');
@@ -399,7 +399,7 @@ public final class CalibrationRunner
 			       .append(" |\n");
 		}
 		builder.append("## Targets\n\n");
-		builder.append("| Target | Scenario | Use | Evidence tier | Metric | Source metric | Observed | Range | Source median | Source obs. | Source terms | Status |\n");
+		builder.append("| Target | Scenario | Use | Evidence tier | Metric | Source metric | Simulated | Range | Source median | Source obs. | Source terms | Status |\n");
 		builder.append("| --- | --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |\n");
 		for (CalibrationTarget target : targets) {
 			builder.append("| ")
@@ -422,7 +422,7 @@ public final class CalibrationRunner
 			       .append("-")
 			       .append(format(target.max()))
 			       .append(" | ")
-			       .append(format(target.sourceMedian()))
+			       .append(target.sourceObservations() == 0 ? "" : format(target.sourceMedian()))
 			       .append(" | ")
 			       .append(target.sourceObservations())
 			       .append(" | ")

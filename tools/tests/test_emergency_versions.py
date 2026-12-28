@@ -61,4 +61,6 @@ class EmergencyVersionTests(unittest.TestCase):
                          "denominator_mismatch")
         calibration = [r for r in records("calibration-baseline") if r["sourceKey"] == "model-emergency-fallback"]
         self.assertEqual(len(calibration), 7)
+        for r in records("calibration-baseline"):
+            self.assertEqual(r["sourceMedian"] == "", r["sourceObservations"] == "0")
         self.assertTrue(all(r["sourceObservations"] == "0" and r["rangeBasis"] == "fallback" for r in calibration))

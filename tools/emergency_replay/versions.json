@@ -15,9 +15,24 @@
       ],
       "constitutionalreview/experiment/CalibrationRunner.java": [
         [
+          424,
+          425,
+          "\t\t\t       .append(format(target.sourceMedian()))\n"
+        ],
+        [
+          401,
+          402,
+          "\t\tbuilder.append(\"| Target | Scenario | Use | Evidence tier | Metric | Source metric | Observed | Range | Source median | Source obs. | Source terms | Status |\\n\");\n"
+        ],
+        [
           375,
           376,
           "\t\tbuilder.append(\"Empirical plausibility checks for the constitutional-review simulator. Target ranges are computed from normalized source observations and widened by metric-specific model tolerances; they remain calibration guardrails, not validation.\\n\\n\");\n"
+        ],
+        [
+          350,
+          351,
+          "\t\t\t       .append(format(target.sourceMedian())).append(',')\n"
         ],
         [
           196,

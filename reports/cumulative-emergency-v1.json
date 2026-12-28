@@ -1,7 +1,7 @@
 {
   "schema": "us-scotus-relief-v1",
   "computationRevision": "0328271b96b86b138e02c4ed709f62085401a2d9",
-  "javaTreeSha256": "3e2849944679a154e8ed63e27b82a033449ec8d80d8f204d420188421688490b",
+  "javaTreeSha256": "ad0887504ac023cf1621429e27a22b33737f6c4b09dcc24fbf28f9a0076f9354",
   "oldGrantRevision": "aefa464",
   "reliefFixRevision": "97a80d7",
   "input": "data/external/legislative/simulation-campaign-v21-paper.csv",
@@ -70,7 +70,7 @@
     "data/external/legislative/simulation-campaign-v21-paper.csv": "554c92f6be3c1ccfc7b2635d6588b790101b6be1d50badc5b537b97c0851fcbe",
     "data/external/legislative/source-provenance.csv": "d101c0864d8705b0f5c058c8585d3ae59d401d9c4e47858bdc79bd0836ce8aba",
     "data/review/emergency-followup-v1/manifest.json": "e5dd49dd25b8f4b0ca861d2cb861c0577de24d30a1a52ff7f4982f61553d2518",
-    "docs/cumulative-emergency-v1.md": "8a5b86439712f48f9996de8499ef4074d122c8c54c2b162083f34ba257d8688b",
+    "docs/cumulative-emergency-v1.md": "42869d5df0ca2bc302c6b85da41f0e13fa517f1bb700781dc4fa4bc3de628cb5",
     "docs/emergency-analysis-plan-v1.md": "cabcc7c6a15231635fc38da1d35d62f00bf4b946da728cae2fddcc6677afc2e2",
     "docs/emergency-followup-protocol-v1.md": "330b3de59841cd52c46537cb680a5423d4c80302c64d15818a0f214393d0a93a",
     "docs/emergency-paired-study.md": "df144f109b14d9e8441ff0c94f76ef85aa8a5060a9791b90b3aa16979a957bdb",
