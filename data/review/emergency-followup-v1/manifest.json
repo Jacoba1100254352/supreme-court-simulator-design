@@ -1,0 +1,32 @@
+{
+  "schema": "emergency-followup-v1",
+  "status": "approval_pending_no_horizon_labels",
+  "sourceRows": 241,
+  "frame": 227,
+  "selected": 60,
+  "candidateGroups": 57,
+  "inputs": {
+    "data/benchmarks/emergency-followup-v1/date-links.csv": "678a7e18a11b0a8b35e70afd510a99ee853243e34121d850c508ce5efdd66384",
+    "data/benchmarks/emergency-followup-v1/dockets.csv": "b9f2b0b6123fe22ed4fedc7211aaf44d6e1b13d2ad01b67ff1ca0816283e3217",
+    "data/benchmarks/emergency-followup-v1/extraction.csv": "cb00e3e55eb86daa48497e54585d8e076cefdc56148432ba347a03dd4ffbcd98",
+    "data/benchmarks/emergency-followup-v1/filings.csv": "16a0142bb802cdc6f190cbf79c16dd9cd81009ae42e19318fa56bc80230011d7",
+    "data/benchmarks/emergency-followup-v1/holdout-specification.md": "183792ad874a80b2980b028763d9c22c6f0e2f9963dfee272028259b9cc0ad79",
+    "data/benchmarks/emergency-followup-v1/lower-order-locators.csv": "6181df1916e93d437f4ab5bfc0096e4734c0e3b8aef1a6f73aa2dcdf6be6193b",
+    "data/benchmarks/emergency-followup-v1/procedure-examples.csv": "41caf96751781ad16a835b5993bdd3b8c42f60c77104eb0c9455f6534e6b3206",
+    "data/benchmarks/emergency-followup-v1/sample-freeze.json": "f6be7a7d3844cd1af55f1f82a7cb9739e347dd8ec97e5938fc9397bd61891caa",
+    "data/benchmarks/emergency-followup-v1/sample.csv": "1fd4ebcf80bcbf29551cbc1f07307f51d1d204790a92adbfb5087a6c29595722",
+    "data/benchmarks/emergency-followup-v1/source-register.csv": "7bfd601c1ed61e2127333d1f683db8bf7c21b6f50e64f80a3753d08c5f4799e9",
+    "data/benchmarks/emergency-followup-v1/strata.csv": "3fc48681d8707f5515904af01b8ebf9a5587ad420fbaf34c6b1cd5c1188ec130",
+    "reports/emergency-implementation-priority-queue-v1.csv": "61f36c564d9aa769c66a62f102505c03e0e1a1d8fd93ba6220adbabc46dd3afe",
+    "docs/emergency-followup-protocol-v1.md": "330b3de59841cd52c46537cb680a5423d4c80302c64d15818a0f214393d0a93a"
+  },
+  "outputs": {
+    "reports/emergency-request-index-v1.csv": "28c56fb57c20743596ea254363211b606a367c43616dd7bbc029f35bcc3ab949",
+    "reports/emergency-coverage-v1.csv": "db9a4c3d12ca8c700cf4b55a08bbc551282bb87040cfea4bc54e602a1990b8d5",
+    "data/review/emergency-followup-v1/reader-a.csv": "2dc56543eb540c70c535c8d006c68d3fea5fd40525c73245887d1b1d1611ae27",
+    "data/review/emergency-followup-v1/reader-b.csv": "2dc56543eb540c70c535c8d006c68d3fea5fd40525c73245887d1b1d1611ae27",
+    "data/review/emergency-followup-v1/events.csv": "ffc7b0d630ef53aa41f18b4301a2a8e1de81343b2bfaf1eaf206483cde19619c",
+    "data/review/emergency-followup-v1/attempts.csv": "5deedfe12dd6fea3b4d64cf31d03cb80d140c0ba54ac1c0abd37d1590cc84489",
+    "data/review/emergency-followup-v1/adjudication.csv": "7b38df7c7b1771b05cc8ab688682e6259e5815e27d2a4cf33b20fd45dee3c995"
+  }
+}

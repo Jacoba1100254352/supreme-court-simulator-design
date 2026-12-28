@@ -68,6 +68,9 @@ INCLUDE_PATHS = [
     "tools/import_deep_research_synthesis.py",
     "tools/refresh_calibration_sources.py",
     "tools/analyze_emergency_study.py",
+    "tools/retrieve_emergency_dockets.py",
+    "tools/retrieve_emergency_filings.py",
+    "tools/build_emergency_followup.py",
     "tools/emergency_replay",
 ]
 
@@ -79,6 +82,11 @@ REQUIRED_CONTENTS = {
     "data/review/expert-legal-coding-v1/reviewer-a-template.csv",
     "data/review/expert-legal-coding-v1/reviewer-b-template.csv",
     "docs/expert-legal-coding-protocol.md",
+    "docs/emergency-followup-protocol-v1.md",
+    "tools/build_emergency_followup.py",
+    "data/review/emergency-followup-v1/manifest.json",
+    "reports/emergency-request-index-v1.csv",
+    "reports/emergency-coverage-v1.csv",
     "docs/evidence-acquisition-priorities.md",
     "reports/review-data-quality-v1.md",
     "tools/prepare_expert_review.py",

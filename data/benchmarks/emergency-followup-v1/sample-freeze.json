@@ -1,0 +1,13 @@
+{
+  "queue": "reports/emergency-implementation-priority-queue-v1.csv",
+  "queue_sha256": "61f36c564d9aa769c66a62f102505c03e0e1a1d8fd93ba6220adbabc46dd3afe",
+  "checkout_revision": "aefa464324edba06e49177ec2b4234e5d0ce12ce",
+  "eligible_tier": "2_denied_or_nonbinary_matter",
+  "eligible_n": 197,
+  "sample_n": 30,
+  "seed": "scotus-emergency-comparison-v1|2026-12-03|30",
+  "freeze_rule": "Earliest queue disposition date with same-date ties resolved by input event order. Normalize to stay, injunction, vacate, or other. Allocate proportionally by term, then proportionally within each term by initial class with a one-seat floor per occupied class. Each additional seat goes to the largest exact quota minus seats already allocated, with lexical ties. Within a stratum take the lowest SHA-256 digests, with docket number breaking ties. No substitutions.",
+  "hash_input": "UTF-8 seed|term|initial_class|docket",
+  "sample_sha256": "1fd4ebcf80bcbf29551cbc1f07307f51d1d204790a92adbfb5087a6c29595722",
+  "strata_sha256": "3fc48681d8707f5515904af01b8ebf9a5587ad420fbaf34c6b1cd5c1188ec130"
+}

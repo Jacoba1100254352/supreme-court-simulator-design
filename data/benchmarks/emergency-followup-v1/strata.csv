@@ -1,0 +1,7 @@
+term,initial_class,eligible_n,sample_n,term_sample_n,term_proportional_quota,class_proportional_quota,sampling_fraction,sampling_fraction_decimal
+OT2023,injunction,15,2,15,2880/197,75/32,2/15,0.13333333
+OT2023,stay,79,12,15,2880/197,395/32,12/79,0.15189873
+OT2023,vacate,2,1,15,2880/197,5/16,1/2,0.50000000
+OT2024,injunction,4,1,15,3030/197,60/101,1/4,0.25000000
+OT2024,stay,90,13,15,3030/197,1350/101,13/90,0.14444444
+OT2024,vacate,7,1,15,3030/197,105/101,1/7,0.14285714

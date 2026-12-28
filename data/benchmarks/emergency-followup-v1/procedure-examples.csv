@@ -1,0 +1,22 @@
+event,request,docket,date,issuer,stage,formal,interimEffect,meritsStep,courtReason,separateWriting,voteNote,supersedes,source,scopeOrUncertainty
+texas-stay,22A17,22A17,2022-07-21,Court,application,denied,none,cert_before_judgment_and_calendar,none_stated,no,yes,,22A17,Stay denied with a timetable for merits argument
+texas-merits,22A17,22-58,2023-06-23,Court,judgment,na,na,judgment,explained,yes,no,,22-58,Separate merits judgment after argument
+wire,23A607,23A607,2024-01-22,Court,application,granted,vacatur,none,none_stated,no,yes,,docket,December 19 appellate injunction vacated with four contrary votes
+admin1,23A814,23A814,2024-03-04,Circuit Justice,administrative,open,administrative,none,na,na,na,,docket,March 2 Fifth Circuit order held administratively
+admin2,23A814,23A814,2024-03-12,Circuit Justice,administrative,open,administrative,none,na,na,na,admin1,docket,Extension through March 18
+admin3,23A814,23A814,2024-03-18,Circuit Justice,administrative,open,administrative,none,na,na,na,admin2,docket,Extension pending further order
+admin-end,23A814,23A814,2024-03-19,Court,application,denied,none,none,none_stated,yes,no,admin3,docket,Administrative order vacated with concurrence and dissents
+stay-cert,23A243,23-411,2023-10-20,Court,application,granted,stay,cert_granted,none_stated,yes,no,,murthy-stay,One application despite two original source rows
+idaho-stay,23A470,23-727,2024-01-05,Court,application,granted,stay,cert_before_judgment_and_calendar,none_stated,no,no,,docket,August 24 injunction stayed
+idaho-dig,23A470,23-727,2024-06-27,Court,termination,na,terminated,dismissed_improvidently_granted,none_stated,yes,no,idaho-stay,idaho-vacatur,Vacatur of stays without a merits holding
+mandate,23A745,23-939,2024-02-28,Court,application,dismissed_moot,mandate_withheld,cert_granted_and_calendar,none_stated,no,no,,mandate,Direction maintains interim position despite dismissal of stay application
+partial,24A164,24A164,2024-08-22,Court,application,partial,limited_stay,none,none_stated,no,yes,,docket,Stay limited to enforcement of subsection C
+carve-out,23A763,23A763,2024-04-15,Court,application,granted,limited_stay,none,none_stated,yes,yes,,docket,Operative exception for plaintiffs despite unqualified grant label
+moot,24A1107,24A1107,2025-06-04,Court,application,denied_moot,none,none,none_stated,no,no,,cadet,Competing procedural exit
+deadline-hold,24A949,24A949,2025-04-07,Chief Justice,administrative,open,administrative,none,na,na,na,,docket,Temporary hold pending further order
+deadline,24A949,24A949,2025-04-10,Court,application,partial,uncertain,none,explained,yes,no,deadline-hold,abrego,Deadline expired under the administrative stay. Review the remaining directive before binary classification
+deferred,25A312,25A312,2025-10-01,Court,application,open,none,application_argument_deferred,none_stated,no,no,,docket,An argument on the stay application does not alone grant certiorari
+ssa,24A1063,24A1063,2025-06-06,Court,application,granted,stay,none,standard_and_conclusion,yes,yes,,ssa,Stay factors recited and applied without a factor-by-factor explanation
+bare-cite,23A1002,23A1002,2024-05-15,Court,application,granted,stay,none,bare_citation,yes,yes,,docket,Purcell citation and separate dissent distinguished from Court rationale
+dvd,24A1153,24A1153,2025-06-23,Court,application,granted,stay,none,none_stated,yes,no,,dvd,Stay of April injunction. Attached dissent supplies no Court reasons
+dvd-scope,24A1153,24A1153,2025-07-03,Court,clarification,na,clarified,none,explained,yes,unknown,,dvd-clarification,Clarification of relation to May remedy. No second application grant

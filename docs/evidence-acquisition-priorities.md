@@ -16,6 +16,8 @@ The merits-field queue uses granted-for-argument petitions. Resolve consolidated
 
 ## 2. Acquire external emergency implementation records
 
+The [proposed reader protocol](emergency-followup-protocol-v1.md) links the frozen draw, coverage audit, source leads and evidence limits. Run `make emergency-protocol-packet` for a local review copy. The 30- and 180-day decisions are pending. Keep filled returns outside the public project.
+
 `reports/emergency-implementation-priority-queue-v1.csv` groups every source order row into a term/docket matter and preserves the original events in `orderEvents`. Begin with the 30 granted matters, then cover denied and nonbinary matters under the same observation rule. Multiple orders on one matter must not be treated as independent policies. A later order can supersede an earlier order; tie observations to the specific event and effective interval.
 
 For each matter seek an official lower-court follow-on order, agency action, executive directive or implementation notice. Record the actor, action, status, source URL, document date, page/paragraph, retrieval date and document hash. The existing Supreme Court docket description is a lead for retrieval; it cannot stand in for an external observation. Keep unavailable-source attempts and unresolved linkage decisions in a separate retrieval log.
