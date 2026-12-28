@@ -65,6 +65,13 @@ mechanism-ablation: build
 	java $(JAVA_PROPS) -cp out/main constitutionalreview.Main --mechanism-ablation --runs 60 --cases 48 --seed 20260501 --output-dir reports $(PAPER_ARGS) $(ARGS)
 
 .PHONY: paired-emergency emergency-replay emergency-followup emergency-followup-check emergency-protocol-packet
+.PHONY: cumulative-emergency cumulative-emergency-check
+cumulative-emergency: emergency-followup-check
+	python3 -B tools/cumulative_emergency.py --archive
+
+cumulative-emergency-check: emergency-followup-check
+	python3 -B tools/cumulative_emergency.py --check
+
 emergency-followup:
 	python3 -B tools/build_emergency_followup.py
 
@@ -109,7 +116,7 @@ paper-figures: validation-dashboards
 paper-figure-files: paper-figures
 	python3 paper/scripts/export_figures.py
 
-paper-artifacts-check: emergency-followup-check
+paper-artifacts-check: cumulative-emergency-check
 	python3 paper/scripts/verify_paper_artifacts.py
 	python3 -B tools/prepare_expert_review.py --check
 

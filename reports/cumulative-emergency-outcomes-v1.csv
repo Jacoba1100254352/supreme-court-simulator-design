@@ -1,0 +1,35 @@
+schema,dataset,field,unit,denominator,construct,interpretation
+us-scotus-relief-v1,campaign-v2,emergencyOrderRate,share,all generated matters,triggered procedure,Includes nonrelief stages
+us-scotus-relief-v1,campaign-v2,emergencyStayDocketRate,share,all generated matters,generated stay docket,Distinct from explicit requests
+us-scotus-relief-v1,campaign-v2,emergencyGrantRate,share,all generated matters,operative stay,Acceleration alone formerly counted
+us-scotus-relief-v1,campaign-v2,temporaryStayRate,share,all generated matters,operative stay,Same event as corrected grant. No administrative state
+us-scotus-relief-v1,campaign-v2,emergencyGrantConditionalRate,share,triggered emergency procedures,operative stay,Post-treatment denominator
+us-scotus-relief-v1,campaign-v2,emergencyGrantPerEmergencyStayDocket,share,generated EMERGENCY_STAY_APPLICATION docket only,within-docket grant,Old numerator spanned dockets
+us-scotus-relief-v1,campaign-v2,shadowReliefRate,share,all generated matters,shadow stay,Subset of grants
+us-scotus-relief-v1,campaign-v2,reasonedEmergencyOrderRate,share,all generated matters,modeled reasoned procedure,No actual opinion text
+us-scotus-relief-v1,campaign-v2,meritsAccelerationRate,share,all generated matters,accelerated scheduling,No guarantee of relief or judgment
+us-scotus-relief-v1,campaign-v2,meritsAccelerationPerEmergencyStayDocket,share,generated EMERGENCY_STAY_APPLICATION docket only,within-docket scheduling,Old numerator spanned dockets
+us-scotus-relief-v1,campaign-v2,expiredEmergencyOrderRate,share,all generated matters,expiry flag,No observed time at risk
+us-scotus-relief-v1,campaign-v2,meritsReviewRate,share,all generated matters,same-matter merits flag,Separate from later event labels
+us-scotus-relief-v1,campaign-v2,invalidationRate,share,all generated matters,invalidation,Separate from later reversal
+us-scotus-relief-v1,campaign-v2,emergencyDownstreamEffect,index,all generated matters,disruption,Lower favorable by construction. Includes credits
+us-scotus-relief-v1,campaign-v2,emergencyLegitimacyRisk,index,all generated matters,modeled risk,Not survey data
+us-scotus-relief-v1,campaign-v2,administrativeCost,index,all generated matters,resource burden,Not dollars
+us-scotus-relief-v1,campaign-v2,governmentNoncomplianceRate,share,all generated matters,generated noncompliance,Model-dependent event
+us-scotus-relief-v1,campaign-v2,lowerCourtCompliance,index,all generated matters,generated lower-court response,Not observed compliance
+us-scotus-relief-v1,campaign-v2,rightsClaimantSuccess,index,all generated matters,claimant credit,Full stay credit for shadow path only
+us-scotus-relief-v1,campaign-v2,emergencyRightsClaimantSuccess,index,claimants with emergency procedure,claimant credit,Selected denominator
+us-scotus-relief-v1,paired-v1,requestRelief,share,"explicit stay, injunction or vacatur requests",operative stay,Fixed pre-rule denominator
+us-scotus-relief-v1,paired-v1,requestAccelerated,share,"explicit stay, injunction or vacatur requests",accelerated scheduling,Can coincide with relief
+us-scotus-relief-v1,paired-v1,requestBoth,share,"explicit stay, injunction or vacatur requests",both events,Intersection
+us-scotus-relief-v1,paired-v1,requestDisruption,index,"explicit stay, injunction or vacatur requests",disruption,Separate from primary all-matter measure
+us-scotus-relief-v1,paired-v1,hypotheticalDays7,stipulated days,"explicit stay, injunction or vacatur requests",7 times relief rate,Assumption only
+us-scotus-relief-v1,paired-v1,disruption,index,all generated matters,disruption,Primary endpoint. Conditional on selected weights
+us-scotus-relief-v1,paired-v1,laterDisposition,share,all generated matters,later affirm or reverse label,Automatic branch structurally affirms
+us-scotus-relief-v1,paired-v1,laterCert,share,all generated matters,later certiorari label,No merits disposition implied
+us-scotus-relief-v1,paired-v1,deferred,share,all generated matters,deferred argument label,No merits disposition implied
+us-scotus-relief-v1,paired-v1,successGivenClaim,index,rights burden at least 0.45,claimant credit,Original convention
+us-scotus-relief-v1,paired-v1,equalGivenClaim,index,rights burden at least 0.45,claimant credit,All stays recredited equally
+us-scotus-relief-v1,request-index-v1,reliefGranted,source code,source order record,source classification,Repeated records and nonbinary labels retained
+us-scotus-relief-v1,request-index-v1,reviewFlag,screening lead,application repeated on source rows,possible discrepancy,Requires independent confirmation
+us-scotus-relief-v1,request-index-v1,proposedDay,date,application repeated on source rows,candidate index date,Not the date of observed conduct
