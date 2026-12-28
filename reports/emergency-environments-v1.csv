@@ -1,0 +1,9 @@
+environment,weight,normalized,replications,matters,requests
+baseline,1.000000000,0.125000000,780,37440,2739
+extreme-appointment-capture,1.000000000,0.125000000,780,37440,2810
+extreme-emergency-pressure,1.000000000,0.125000000,780,37440,8406
+extreme-rights-risk,1.000000000,0.125000000,780,37440,4068
+weak-mandate-legislation,1.000000000,0.125000000,780,37440,3411
+appointment-timing-manipulation,1.000000000,0.125000000,780,37440,2704
+emergency-application-flood,1.000000000,0.125000000,780,37440,9784
+override-evasion-loop,1.000000000,0.125000000,780,37440,4210

@@ -64,6 +64,11 @@ seed-robustness: build
 mechanism-ablation: build
 	java $(JAVA_PROPS) -cp out/main constitutionalreview.Main --mechanism-ablation --runs 60 --cases 48 --seed 20260501 --output-dir reports $(PAPER_ARGS) $(ARGS)
 
+.PHONY: paired-emergency
+paired-emergency: build
+	java -Xmx768m -cp out/main constitutionalreview.experiment.EmergencyStudy "$(PAPER_LEGISLATIVE_INPUT)" out/emergency-study 13
+	python3 tools/analyze_emergency_study.py
+
 parameter-sweep: build
 	java $(JAVA_PROPS) -cp out/main constitutionalreview.Main --parameter-sweep --runs 40 --cases 48 --seed 20260501 --output-dir reports $(PAPER_ARGS) $(ARGS)
 
@@ -84,7 +89,7 @@ expert-review-packet:
 expert-review-check:
 	python3 -B tools/prepare_expert_review.py --check
 
-diagnostics: calibrate seed-robustness mechanism-ablation parameter-sweep prior-uncertainty legislative-family-comparison manipulation-stress validation-dashboards
+diagnostics: calibrate seed-robustness mechanism-ablation paired-emergency parameter-sweep prior-uncertainty legislative-family-comparison manipulation-stress validation-dashboards
 
 paper-figures: validation-dashboards
 	python3 paper/scripts/generate_figures.py

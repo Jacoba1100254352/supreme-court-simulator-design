@@ -67,6 +67,7 @@ INCLUDE_PATHS = [
     "tools/extract_shadow_docket_benchmark.py",
     "tools/import_deep_research_synthesis.py",
     "tools/refresh_calibration_sources.py",
+    "tools/analyze_emergency_study.py",
 ]
 
 REQUIRED_CONTENTS = {
