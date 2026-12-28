@@ -1,0 +1,19 @@
+# Additional source checks for the emergency relief article
+
+28 December 2026 UTC · Further reading for three entries in the [claim table](../paper/source-audit.csv) after the [literature log](../docs/emergency-literature-search.md) and article archive at `6ecc789`. No simulation input or article estimate uses these coefficients. The comparisons below concern what each source actually measured.
+
+## L05 · Court support
+
+I searched for Davis, “In the Light” and “procedural legitimacy” and followed the [journal record](https://journals.sagepub.com/doi/10.1177/1532673X241276442) to the [published appendices](https://journals.sagepub.com/doi/suppl/10.1177/1532673X241276442/suppl_file/sj-pdf-1-apr-10.1177_1532673x241276442.pdf). Appendix A crosses procedure with two issues and two decision directions. Table C.1, PDF pages 3 and 4, reports 3,793 observations in both regressions. The shadow-docket coefficient is −0.021 (0.017) for diffuse support and −0.075 (0.032) for specific support, in the respective support scales. Parentheses reproduce the uncertainty entries as printed. These are separate estimates. Testing the difference between them would require their covariance. The contrast in the paper concerns public reaction. The experiment supplies no estimate of the effect of a written opinion on later legal changes. I could verify the abstract and appendices, with no full journal text available for inspection.
+
+## L06 · Speed and appeal
+
+I searched for “Petkun six-month reversal” and compared the [October 2025 working paper](https://jbpetkun.github.io/pages/working_papers/SixMonthList_Fall2025.pdf) with the [published abstract](https://www.sciencedirect.com/science/article/pii/S0047272726001775). The research compares federal district motions near reporting cutoffs. In the working paper, pages 25–27, Table 5 estimates the effect of six more months before reporting. The appeal estimate is −0.006 (clustered standard error 0.012). The affirmance estimate among appealed motions is +0.038 (0.017), both in probability units. The published abstract reports faster decisions under greater pressure, later delay and increased reversal risk. I could verify the published abstract and the earlier paper. The numbers here belong only to the earlier version. Conditioning on appeal changes the population. Neither quantity values acceleration in a Supreme Court simulation.
+
+## L09 · How a lower court used a precedent
+
+I followed the title and authors of “Aggregate Dynamics” from the [journal](https://doi.org/10.1086/703067) to [Masood's full article copy](https://alismasood.com/jlc-article-2), pp. 167–70 and 179–81. Masood, Kassow and Songer study formally argued U.S. Supreme Court decisions from the 1995–2004 terms, summary signals to consider them and subsequent responses in federal and state courts. Their federal sample excludes the Federal Circuit. They count citations and favorable treatment separately using Shepard's classifications. In Table 3 the matched differences per precedent are 1,771.13 citations (t = 3.51) and 413.18 positive treatments (t = 2.00) comparing precedents with and without summary signals. These counts do not identify whether a particular party obeyed a particular order.
+
+The response window on p. 168 extends through 2016. The age adjustment on p. 169 refers to 2011 and note 17 gives seven to sixteen years of exposure. A title search with “erratum,” “2011” and “2016” did not resolve the difference. The article uses the distinction between outcomes. It does not import the response window or convert the totals into annual rates. The proposed follow-up protocol requires its own dates for availability, orders, effective changes and censoring.
+
+These are checks against source texts. I did not reproduce the underlying surveys, reporter classifications or regression models.
