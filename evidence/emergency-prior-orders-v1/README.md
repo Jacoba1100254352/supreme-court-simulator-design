@@ -1,0 +1,27 @@
+# Locating earlier orders in the emergency review sample
+
+28 December 2026 · Source supplement to the proposed protocol v1
+
+The [page map](locators.csv) provides leads for all 30 matters in the comparison draw. It also fills a gap in one of the 30 source-grant matters. Use the original `lower-order-locators.csv` for the grant tier. Both lists refer to the same frozen draw and index. The reader decision on eligibility, timing and scope is pending. The lists contain no 30- or 180-day labels.
+
+## What the sources support
+
+The map has 48 locators in 34 files, including 33 PDFs and one RECAP text. Twenty-eight comparison matters have a lower-court document here. One document can be a different step in the litigation, a first page or a copy attached by a party. These counts measure retrieval. To identify the legal position at day zero, check the operative text, intervening orders, effective date, affected actors and scope.
+
+| Matter | Reading decision |
+| --- | --- |
+| [23-7792](https://www.supremecourt.gov/docket/docketfiles/html/public/23-7792.html) | The application cites an exhibit absent from the four-page file. A [related filing in 23-7791](https://www.supremecourt.gov/DocketPDF/23/23-7791/315618/20240624171306425_2024.06.24%20motion%20for%20stay%20of%20execution%20-%20certiorari.pdf) contains a signed order at PDF pages 5 and 6. The petitions and A-numbers differ. Preserve the unresolved key and verify the candidate link before pooling. |
+| [24A1107](https://www.supremecourt.gov/docket/docketfiles/html/public/24A1107.html) | The [Fifth Circuit opinion](https://www.ca5.uscourts.gov/opinions/pub/22/22-60606-CV0.pdf) supplies appeal context. The application text remains unavailable. Review the [June 4 order](https://www.supremecourt.gov/orders/courtorders/060425zr_6k47.pdf) before deciding eligibility. |
+| [24A1231](https://www.supremecourt.gov/docket/docketfiles/html/public/24A1231.html) | The [June 11 district order](https://www.courtlistener.com/docket/70474581/28/stanko-v-south-carolina-department-of-corrections/) addresses a preliminary injunction. The applicant describes the appellate disposition on page 12. The [June 12 entry](https://www.courtlistener.com/docket/70516867/22/stephen-stanko-v-south-carolina-department-of-corrections/) requires verification against the appellate order itself. |
+| [24-1177](https://www.supremecourt.gov/docket/docketfiles/html/public/24-1177.html) | The [government's April 19 appendix](https://www.supremecourt.gov/DocketPDF/24/24-1177/356072/20250419170115467_A.A.R.P.%20Resp.%20App.%20FINAL.pdf) reproduces the April 18 Fifth Circuit and district orders. It supplements the earlier grant locator. Keep the April interim action and May 16 decision distinct. The request appears only once in the sample. |
+| [24A186](https://www.supremecourt.gov/docket/docketfiles/html/public/24A186.html) and [24A203](https://www.supremecourt.gov/docket/docketfiles/html/public/24A203.html) | Both applications include the same August 6 order on [89 FR 38508](https://www.govinfo.gov/content/pkg/FR-2024-05-07/pdf/2024-09148.pdf). The July 19 order in 24A98 concerns [89 FR 39798](https://www.govinfo.gov/content/pkg/FR-2024-05-09/pdf/2024-09233.pdf). An agency's announced effective date supplies no observation of compliance. |
+
+**Timing.** `submitted` and `indexDay` come from the request index. `entryDay` is the date of the Supreme Court docket entry carrying a link, left blank for two external sources. `documentDay` dates the identified document or notice, and `checkedUTC` dates retrieval. The first public availability of each copy is unknown. In [23A99](https://www.supremecourt.gov/docket/docketfiles/html/public/23A99.html) a July 20 entry links a July 25 order. In [25A26](https://www.supremecourt.gov/docket/docketfiles/html/public/25A26.html) a June 16 entry links a PDF bearing a June 18 district filing stamp over the April appellate decision. Preserve all three dates. Exclude such copies from application-time predictors without separate, contemporary evidence. A same-day entry supplies no ordering within that day.
+
+## Recheck
+
+Run `python3 evidence/emergency-prior-orders-v1/verify.py` in the repository, or `python3 verify.py` inside the extracted addendum beside `emergency-protocol-review-v1.zip`. The standard-library check pins the five underlying tables, joins request and docket IDs, checks date and page bounds and reconciles shared documents. It leaves the review packet, sampled litigation keys, inclusion probabilities and Cumulative inputs unchanged. The protocol ZIP contains its own offline checker.
+
+Pages count from one in the physical file. Single-page locators may only identify the start of an opinion. `scan` means image or OCR inspection. `pdf_text` uses the PDF text layer. `recap_text` uses RECAP document 442369871, including page breaks, encoded as UTF-8 with terminal line feeds removed. The other hashes cover file bytes. The PDFs and RECAP text stay outside the distribution.
+
+For source verification, supply `--cache PATH` with a private snapshot and Poppler. See `source_file` for the file layout. All hashes and page counts matched on December 28. Poppler reported annotation destination warnings for 23A230 and 24A203 and optional content errors for 23A366 and 25-5745. All 77 distinct PDF start and end pages rendered in a separate check. Renderability establishes neither legal effect nor completeness. A changed source needs a new version.
