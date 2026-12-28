@@ -238,7 +238,7 @@ FORBIDDEN_PATH_PARTS = [
 ]
 
 SPECIFIC_REPLACEMENTS = {
-    'if "Jacob Anderson" in source or "github.com/Jacoba" in source:': 'if "".join(["Jac", "ob", " ", "And", "er", "son"]) in source or "github" + ".com/" + "".join(["Jac", "oba"]) in source:',
+    'if "Jacob Anderson" in combined_source or "github.com/Jacoba" in combined_source:': 'if "".join(["Jac", "ob", " ", "And", "er", "son"]) in combined_source or "github" + ".com/" + "".join(["Jac", "oba"]) in combined_source:',
     "git@github.com:Jacoba1100254352/Supreme-Court-Simulator-Design.git": "repository withheld for anonymous review",
     "https://github.com/Jacoba1100254352/Supreme-Court-Simulator-Design": "repository withheld for anonymous review",
     "github.com/Jacoba1100254352": "repository withheld for anonymous review",
@@ -350,14 +350,14 @@ def write_package_readme() -> Path:
                 "",
                 "The package builder also writes separate manuscript-only and supplement-only ZIP archives so journal-upload categories can be kept distinct.",
                 "",
-                "Useful commands from the package root:",
+                "Run the following from the combined package root, or first unpack both split parts in one directory. Use the toolchain in REPLICATION.md.",
                 "",
                 "```sh",
-                "make test",
-                "make paper",
+                "make test campaign-v0 campaign-v1 campaign-v2 diagnostics",
+                "make emergency-replay expert-review-check paper",
                 "```",
                 "",
-                "The manuscript uses an anonymous review mode. Non-anonymous title-page metadata should be supplied separately through the journal submission system, not from this package.",
+                "The paired study uses 13 seeds. Historical replay verifies two archived program versions without a network connection. For a faster manuscript-only rebuild from the frozen results, use make paper. Author metadata and archive creators are excluded.",
                 "",
             ]
         )

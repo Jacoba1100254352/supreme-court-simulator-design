@@ -1,375 +1,254 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Journal of Law and Courts target manuscript.
-% The official Cambridge/Overleaf template uses:
-%
-% \documentclass[
-%   journal=jlc,
-%   manuscript=research-article,
-%   year=2026,
-% ]{cup-journal}
-%
-% Local TeX Live Basic installations may not include cup-journal.cls or biber.
-% When that class is available, this file uses it; otherwise it falls back to a
-% review-copy article build with author-date citations.
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Journal of Law and Courts. The review copy also builds with TeX Live Basic and natbib.
 \IfFileExists{cup-journal.cls}{%
-  \documentclass[
-    journal=jlc,
-    manuscript=research-article,
-    year=2026,
-  ]{cup-journal}
+  \documentclass[journal=jlc,manuscript=research-article,year=2026]{cup-journal}
   \def\paperusescup{1}
 }{%
   \documentclass[11pt]{article}
   \def\paperusescup{0}
   \usepackage[margin=1in]{geometry}
 }
-
 \newif\ifanonymous
 \anonymoustrue
-
-\usepackage{amsmath}
+\usepackage{amsmath,booktabs,array,graphicx,url,xcolor}
 \IfFileExists{microtype.sty}{\usepackage[nopatch]{microtype}}{}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{graphicx}
-\usepackage{url}
-\usepackage{xcolor}
 \usepackage{hyperref}
 \hypersetup{hidelinks}
+\hypersetup{pdftitle={Emergency Relief at the U.S. Supreme Court: Which Simulated Benefits Survive Changes in Scoring?},pdfauthor={},pdflang={en-US}}
+\setlength{\emergencystretch}{2em}
 \providecommand{\Description}[1]{}
+\IfFileExists{accsupp.sty}{\usepackage{accsupp}}{%
+  \newcommand{\BeginAccSupp}[1]{}\newcommand{\EndAccSupp}[1]{}}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
-
 \ifnum\paperusescup=1
   \addbibresource{references.bib}
   \newcommand{\jlcite}[1]{\autocite{#1}}
 \else
   \usepackage[authoryear,round]{natbib}
+  \setcitestyle{aysep={}}
   \newcommand{\jlcite}[1]{\citep{#1}}
   \providecommand{\keywords}[1]{\def\paperkeywords{#1}}
-  \providecommand{\printkeywords}{\par\noindent\textbf{Keywords:} \paperkeywords\par}
+  \newcommand{\printkeywords}{\par\noindent\textbf{Keywords} \paperkeywords\par}
   \providecommand{\affiliation}[1]{}
-  \providecommand{\email}[2][]{}
+  \linespread{1.06}
 \fi
-
-\title{Emergency Review and Constitutional Court Design by Simulation}
+\title{Emergency Relief at the U.S. Supreme Court: Which Simulated Benefits Survive Changes in Scoring?}
 \date{}
-
 \ifanonymous
-  \author{Anonymous Author(s)}
-  \affiliation{Affiliation suppressed for anonymous review}
-\else
-  \author{Author Name}
-  \affiliation{Author Affiliation}
-  \email{author-email@example.com}
+  \author{Anonymous}
+  \affiliation{Withheld for anonymous review}
 \fi
-
-\keywords{constitutional review, judicial politics, institutional design, simulation, courts}
-
+\keywords{U.S. Supreme Court, emergency relief, merits review, judicial behavior, simulation}
 \begin{document}
-
 \ifnum\paperusescup=0
   \maketitle
 \fi
-
 \begin{abstract}
-Constitutional courts face acute legitimacy pressure when emergency orders resolve public-law disputes before ordinary merits review. This paper uses a shared-world simulation to compare emergency-review rules inside broader constitutional-court design bundles. Across twenty-seven designs and twenty assumption cases, written reasons, automatic merits follow-through, and no-relief-without-merits review mechanically regularize emergency procedure and, under the reported assumptions, also reduce downstream emergency disruption. Those gains are not costless: domain-specific claimant success, lower-court compliance, implementation risk, and administrative cost remain central to interpretation. Appointment, panel, council, override, and judicial-electorate reforms mainly shift legitimacy, access, compliance, administrative-cost, or conflict channels rather than directly regularizing emergency review. The results are simulation diagnostics under stated assumptions, not estimates of real-world causal effects.
+A U.S. Supreme Court order can deny a stay and accelerate merits review. Counting the latter as relief changes what a simulation says about reform. I separate the two events and compare three emergency rules on the same 299,520 generated matters per design. Removing direct score credits for reasons, speed and automatic follow-up shrinks the estimated reduction in disruption under automatic review from 0.144 to 0.035 index units. Requiring writing alone leaves a reduction of 0.001. On fixed histories, removing the remaining charges for relief and the shadow procedure, together with later-event terms, brings all three differences within 0.007 of zero. Equal credit for interim protection reverses a claimant result. These comparisons identify which assumptions drive the ranking. An audit of actual applications establishes the evidence needed to test them.
 \end{abstract}
-
 \ifnum\paperusescup=0
   \printkeywords
 \fi
 
-\section{Design Question}
+\section{What does an emergency order change?}
 
-The central question is how emergency-review rules alter constitutional-court tradeoffs when they operate inside a broader institutional bundle. A court can be independent while losing democratic legitimacy, responsive while failing rights protection, stable while entrenching poor doctrine, or active while creating constitutional conflict. Emergency orders intensify those tensions because they can preserve rights or government authority before ordinary merits review, often with less time, less reason giving, and less visible procedural regularity.
+On July 21, 2022, the U.S. Supreme Court denied the federal government's request for a stay in \emph{United States v. Texas}. In the same order the Court granted certiorari before judgment and directed the parties to brief and argue the case. The order gave the government a route to a decision without giving it the requested protection in the meantime. The Court heard argument on November 29 and entered judgment the following June.\footnote{See \href{https://www.supremecourt.gov/docket/docketfiles/html/public/22A17.html}{No. 22A17, July 21, 2022}, and \href{https://www.supremecourt.gov/docket/docketfiles/html/public/22-58.html}{No. 22-58, November 29, 2022 and June 23, 2023}. I use this earlier case to check the event definitions. It lies outside the two-term audit.}
 
-This makes the paper a computational institutional-design exercise for judicial politics and comparative public law. Emergency procedure is the main object of analysis: written reasons, merits follow-through, full-court referral, expiration, and no-relief-without-merits rules. Appointment regularity, admission filtering, recusal, panel routing, override rules, council warnings, cross-court checks, and post-decision compliance strategies remain in the model because they shape the costs and credibility of emergency relief.
+The distinction matters for evaluating proposals to require reasons, guarantee review after interim relief or defer relief until the Court can review the merits. It also matters for the way I measure their effects. Suppose a model credits prompt review because it may shorten the time people spend under an uncertain order. A rule that expedites every case will earn that credit even if the model has no clock. If I also count an expedited case as a successful application, the model charges the rule for granting relief that it never provides. The two errors need not cancel.
 
-The U.S. Supreme Court supplies the principal calibration anchor for certiorari and emergency-procedure guardrails, but it is not the model's jurisdictional limit. Comparative constitutional-review devices enter as design mechanisms to test whether emergency-process reforms remain distinguishable from appointment, access, council, override, panel, or compliance reforms.
+I ask which improvements in a simulated disruption score survive when I separate relief from scheduling and vary the value assigned to each procedure. The outcome is a constructed measure of the disruption the model associates with provisional action and later changes. Lower values are favorable by construction. A reduction can arise because a rule changes what the court does, because I assign a favorable value to that conduct, or because the first score alters what happens in the next case. The experiment distinguishes these possibilities by scoring the same events twice and by allowing simulated behavior to respond to the revised score.
 
-\section{Contribution}
+The answer depends on how far I take the audit. All three rules retain some advantage after I remove the three explicit procedural credits. A requirement to write, isolated from the rule's other provisions, retains very little. A second comparison shows how much of the remaining advantage comes from assigning a high cost to one route to relief. A third reveals that the apparent loss to claimants from the written rule changes sign when I treat comparable interim protection alike. These results identify specific quantities an empirical argument for reform would have to establish.
 
-The paper makes three contributions. First, it treats emergency-review reform as a bundle-level design problem rather than as a transparency proposal in isolation. A written-reasons rule, for example, interacts with admission pressure, merits acceleration, recusal, lower-court compliance, and post-decision government response. Second, it reports direct procedural and outcome outputs before constructed indices, so emergency grants, claimant success, domain-specific claimant outcomes, lower-court compliance, government noncompliance, emergency downstream effects, and process legitimacy remain visible. Third, it provides a reproducible design-search workflow that links scenario definitions, normalized plausibility inputs, deterministic seeds, and manuscript outputs.
+\section{Why the evidence permits competing expectations}
 
-These contributions are methodological rather than doctrinal. We do not argue that simulation can settle constitutional design. We argue that explicit simulation can make institutional tradeoffs more inspectable, especially when reforms that look attractive in isolation shift costs into emergency procedure, admission filtering, public legitimacy, interbranch conflict, or post-decision compliance.
+\subsection{Which applications enter the comparison?}
 
-\section{Claim Boundaries and Interpretation}
+The term shadow docket covers far more than requests for interim relief. The concern about transparency extends across orders and summary dispositions \jlcite{Baude2015}. To study a particular remedy, however, I need to know which applications reached the Court, what applicants asked for and what the Court did.
 
-The manuscript separates empirical claims, synthetic findings, and speculative design recommendations. Empirical claims are limited to source descriptions, normalized plausibility checks, cited literature, and reproducible project artifacts. They support statements such as which source families are used for plausibility checks, what institutional features are represented in the code, and whether generated artifacts match their manifests. They do not establish causal effects of any reform in the world.
+Goelzhauser's study of the applications docket finds 1,565 full-Court dispositions from the 2003 through 2021 Terms. It separates capital and noncapital requests involving stays or injunctions from miscellaneous applications. The capital and noncapital series move in opposite directions. The study also examines the status of linked merits petitions \jlcite{Goelzhauser2023}. An aggregate trend can therefore change with the mix of disputes, and recording a petition link alone adds little to what we know.
 
-Synthetic findings are outputs of the simulator under stated coding choices, deterministic seeds, and assumption cases. Statements about a scenario reducing emergency irregularity, increasing administrative cost, changing lower-court compliance, or moving the process-legitimacy index are therefore simulation findings, not empirical findings about observed courts. The generated tables and figures show where costs move when a rule bundle changes.
+Kastellec and Taboni parse the Court's \emph{Journal} into actions within a docket and day. Their database covers the 1993 through 2024 Terms and includes more than 265,000 actions on 220,000 dockets. One order can resolve several motions, and an order can cover several dockets. The \emph{Journal} excludes actions by individual Justices such as administrative stays \jlcite{KastellecTaboni2026}. Neither population supplies all the dates when a particular person or agency faced a different legal obligation. The relevant unit for that question is the request within an identified dispute, followed through a sequence of orders.
 
-Speculative design recommendations are conditional inferences from those synthetic findings. The paper does not recommend weakening or strengthening courts as an end in itself. The design objective used here is narrower: reduce arbitrary emergency power while preserving rights protection, visible legal reasoning, lower-court settlement, and credible implementation. Reforms are therefore evaluated against noncompliance, recusal pressure, and rights-failure tradeoffs as well as emergency restraint.
+\subsection{Reasons, speed and later decisions}
 
-\section{Theory and Design Space}
+A reasoned order may tell lower courts whether a ruling turns on the scope of a remedy or on the legal rule behind it. That distinction could spare litigants a second trip to court. Public reactions are a separate matter. In two experiments, offering extralegal reasons did not produce the expected loss of legitimacy \jlcite{Bonneau2017}. In a multiwave experiment with 3,793 respondents, procedural irregularity reduced specific support for the Court but changed diffuse support little \jlcite{Davis2025}. Content, procedural regularity and durable institutional support are distinct. Neither study supplies a value for a written order in units of legal disruption.
 
-The model joins three law-and-courts traditions that are often studied separately. The first treats judges as purposive actors whose choices depend on legal goals, policy preferences, colleagues, litigants, and other institutions \jlcite{SegalSpaeth2002,EpsteinKnight1998,ClaytonGillman1999}. The second treats constitutional review as an institutional settlement among political actors who face uncertainty, seek insurance against future exclusion, or try to preserve influence through courts \jlcite{Ginsburg2003,Hirschl2004,DixonGinsburg2017}. The third asks how courts preserve authority when they depend on elected officials, lower courts, publics, and repeat players for implementation \jlcite{Vanberg2005,Staton2010}. A useful simulator for constitutional-review design has to represent all three: judicial choice, institutional allocation, and post-decision compliance.
+Prompt resolution may reduce the period during which parties rely on a temporary remedy. It can also consume time the Court would otherwise spend testing a claim. In a different U.S. setting, federal judges facing greater exposure to public reporting of overdue matters resolve them faster. Subsequent delay offsets part of the gain, and more exposed matters face more reversals on appeal \jlcite{Petkun2026}. The study concerns district courts. I use it to motivate checking the value assigned to speed, without importing its estimate.
 
-Comparative constitutional design also makes clear that ``judicial review'' is not one institution. Strong-form review, weak-form review, pre-enactment review, legislative override, individual complaint, amparo, concrete referral, constitutional council screening, specialized constitutional courts, and ordinary supreme courts expose different actors to different veto points \jlcite{Tushnet2008,Gardbaum2013,StoneSweet2000,BrewerCarias2009,KommersMiller2012}. Override and weak-form review scholarship also shows that post-decision political response is part of the institution rather than an afterthought \jlcite{HoggBushell1997,FerreresComella2009}. That is why this project models access path, review timing, remedy threshold, emergency procedure, and override rule as separate design fields. The relevant unit of comparison is the bundle, not a single reform label.
+There is also a selection problem. McFadden and Kapoor report that, in their 2015 to August 2020 compilation, full-Court stay grants outside the death penalty context anticipated the result whenever the Court subsequently reached the merits \jlcite{McFaddenKapoor2021}. A rule guaranteeing review would bring additional cases into that denominator. Even expedited review need not settle the legal question. In the Idaho emergency-care litigation the Court stayed an injunction and granted certiorari before judgment in January 2024. It dismissed the writs as improvidently granted and vacated the stays in June.\footnote{See \href{https://www.supremecourt.gov/docket/docketfiles/html/public/23-727.html}{No. 23-727, January 5, 2024}, and \href{https://www.supremecourt.gov/opinions/23pdf/23-726_6jgm.pdf}{Nos. 23-726 and 23-727, June 27, 2024, p. 1}. The interval is 174 calendar days.}
 
-Emergency procedure is treated separately because it changes both timing and legitimacy. The literature on the U.S. shadow docket emphasizes that orders outside the ordinary merits process can be consequential precisely because they are faster, less reasoned, and less procedurally regular \jlcite{Baude2015,Vladeck2023,ShadowDocketDatabase2025}. The simulator therefore separates ordinary merits review from emergency applications, emergency relief, public disagreement, reasons, merits follow-through, and status-quo effects. This makes emergency legality, rights protection, and legitimacy costs visible instead of burying them in an aggregate activity rate.
+Procedural posture further complicates inference. In an analysis of 4,475 vote observations on referred stays and injunctions, the relationship between preference alignment and support for relief is especially pronounced when the merits remain pending below. The study counts public acquiescence when a participant's contrary position goes unrecorded \jlcite{Goelzhauser2026}. I generate votes for hypothetical courts. I do not recover any Justice's unreported position.
 
-The design problem also differs from ordinary policy optimization. Constitutional-review institutions produce several goods that can conflict: rights protection, legal stability, responsiveness to democratic majorities, settlement of interbranch conflict, and visible decisional legitimacy. A design that improves one good can undermine another by changing access, delay, information, coalition structure, or implementation incentives. For that reason, the simulator does not search for a single welfare-maximizing court. It asks whether a design bundle moves costs into predictable locations and whether those costs remain visible.
+Finally, an opinion can influence other judges without changing a particular actor's conduct. Lower courts adopt a formally argued precedent more frequently when the Supreme Court signals its relevance through summary decisions \jlcite{MasoodKassowSonger2019}. Finding a citation, establishing how a later court treats the precedent and observing whether someone complies with an order require progressively different evidence. This distinction governs my interpretation of the model's response index.
 
-This framing matters for reform debates. A proposal to impose term limits is not only a tenure proposal; it changes vacancy timing, appointment incentives, and the value of partisan capture. A proposal to require reasoned emergency orders is not only a transparency proposal; it changes speed, emergency grant behavior, public disagreement, and merits follow-through. A proposal to add a constitutional council or judicial council is not only a rights-screening proposal; it changes ex ante review, appointment insulation, later judicial workload, and the political salience of invalidation \jlcite{GaroupaGinsburg2009}. The simulation architecture therefore treats legal form, access path, and political response as jointly produced institutional behavior.
 
-\section{Expectations}
+\section{Design of the simulation}
 
-The simulation study is organized around five design expectations. Each links an institutional rule to the outputs most likely to reveal its tradeoffs.
+\subsection{Population and intervention}
 
-First, emergency-reason-giving and merits-follow-through rules should reduce emergency irregularity and emergency legitimacy risk. The relevant tradeoff metrics are emergency downstream effects, lower-court compliance, rights-claimant success, and administrative cost.
+I compare hypothetical versions of a nine-member U.S. Supreme Court. The current-like design has presidential nomination and Senate confirmation, life tenure, self-policed recusal, full-court review and an ordinary majority rule. The inputs describe institutional features. The candidate pool, members of each court, facts and decisions are generated. No record represents the vote of an actual Justice. A frozen CSV of legislative simulation results supplies the imported legislative profile. No outcome in the historical application audit enters the simulation.
 
-Second, no-relief-without-merits and expiration rules should reduce merits-displacing emergency intervention. The tradeoff test is whether they preserve rights protection when emergency relief would otherwise be the claimant's only timely remedy.
+The primary sample comprises eight environments. I vary appointment pressure, emergency pressure, rights at risk, the strength of a legislative mandate, appointment timing, an influx of emergency applications and repeated attempts to evade or override a decision. A baseline environment supplies the eighth case. These are stress conditions, each with one-eighth of the weight. A replication contains 48 generated matters in each environment. I keep every matter in the primary denominator, including those that never reach an emergency procedure. Across 780 replications this gives 299,520 matters per design.
 
-Third, appointment and selection reforms should mostly affect partisan alignment, appointment-pressure campaigns, and process legitimacy rather than emergency-process outputs. Term limits, commissions, and judicial-electorate selection provide comparison cases for distinguishing emergency procedure from selection design.
+The model first generates a potential dispute. It draws litigation and admission decisions and assigns pressure for emergency action. The filing draw depends on the potential dispute. Admission also depends on the design. Among admitted matters, prior events can affect settlement and the route to review. Members vote using information about the dispute and the court. A triggered procedure can consist of an application alone, a response period, a stay, acceleration or another procedural step. A stay changes the interim position. The merits flag records whether the model processes the merits in the same matter. Acceleration turns that flag on unless quorum fails. A decision to invalidate requires a separate test. A later-event label can record certiorari, argument, affirmance or reversal. It does not reopen the matter on a calendar.
 
-Fourth, panel routing, cross-checking courts, dual supreme courts, and constitutional councils should not be treated as simple activity reducers. They may improve error correction, ex ante screening, or cross-institutional moderation, but they can also raise administrative cost, disagreement, or constitutional-conflict-index values if the rules for resolving institutional disagreement are weak.
+I distinguish a request from a triggered procedure. Before assigning the rule, I identify 38,132 matters in which the generated application specifically seeks a stay, injunction or vacatur. This defines the fixed request population. The other 261,388 matters remain in the all-matter analysis. The generator can trigger an emergency procedure outside the explicit request population, because its pressure and relief-intensity variables also exist in other disputes. It represents a favorable interim decision by a stay in all three request classes. This abstraction limits any comparison to observed grants.
 
-Fifth, legislative override rules and accountability devices should increase democratic responsiveness only when they do not collapse into repeated override loops, rights carveout evasion, or symbolic compliance. The relevant output is therefore not only whether override is available, but whether it changes practical implementation, rights protection, elite acceptance, and constitutional conflict.
+The current-like court grants a shadow stay if a majority of participants supports action, relief intensity exceeds 0.42 and the matter has no initial merits review. I call this the shadow route throughout. The model can give an explanation even on that route. Each of the following alternatives changes the emergency rule while I leave the other fields of the design alone.
 
-\section{Model}
+\begin{description}
+\item[Written rule.] The court gives reasons on every triggered procedure. A stay needs at least 60\% of participants and the same relief intensity threshold. Initial merits review no longer precludes a stay. With no stay, the court accelerates with probability 0.54, or always if the rights burden exceeds 0.64. Otherwise it requests a response.
+\item[Automatic review.] Every triggered procedure receives reasons and acceleration. The court also grants a stay if the majority and intensity tests pass. A stay sends the matter to the later disposition branch. The same favorable majority necessarily passes that branch's test for affirmance.
+\item[No interim relief.] The design called no relief without merits review sends every triggered matter to accelerated review with reasons. It never awards a separate interim stay, even in a matter it reviews. Its label is broader than its implementation.
+\end{description}
 
-Each generated world contains a pool of potential justices, a filed universe of constitutional disputes, and a legislative-output profile. Filed cases vary along six grouped dimensions: legal strength, claimant capacity, political salience, emergency pressure, lower-court conflict, and implementation risk. Legal-domain profiles then shift those dimensions for rights, election, executive-power, administrative, structural, and economic-regulation disputes so the model does not treat all constitutional cases as interchangeable.
+A single rule field therefore can change several decisions. To isolate the writing requirement, I retain the current-like vote, stay and routing logic and mark each triggered procedure as reasoned. The original shadow route remains identifiable. For comparison, I also run the three catalog packages. They change tenure, recusal, opinion practices, resource assumptions and other features along with the emergency rule. In the restraint package even the selection method and voting thresholds change. These seven alternatives and the comparator constitute the eight arms.
 
-A review-path layer distinguishes certiorari-like petitions, direct constitutional complaints, amparo, QPC-style and concrete referrals, abstract review, emergency applications, electoral review, and interbranch disputes. Admission filtering turns filed disputes into screened-out matters or merits transfers using path-specific signals such as lower-court conflict, government participation, amici, relists, claimant resources, vehicle quality, repeat-player advantages, strategic plaintiff selection, settlement pressure, and conditional reversal probability. There is no preliminary fixed-size top-case selector before admission; the modeled merits docket is an output of the intake process. Figure~\ref{fig:model-flow} summarizes the state transition from filed matter to post-decision response. Appendix~\ref{app:mechanics} describes the main mechanics; Table~S4 in the technical supplement lists representative weights.
+\subsection{What the score measures}
 
-\begin{figure}[hbt!]
+Let $G$ denote operative relief, $S$ the shadow route, $R$ a reasoned procedure, $A$ acceleration and $F$ the automatic rule. These are zero-one indicators. In particular, $F$ can be one without a stay. For each triggered matter I compute
+\begin{align}
+ B &= 0.18p+0.12q+0.12n+0.14o, \label{eq:base}\\
+ D &= \big[B+0.02+0.16G+0.18S+L \nonumber\\
+   &\hspace{2.1em}{}-w_R R-w_A A-w_F F\big]_{0}^{1}. \label{eq:score}
+\end{align}
+The brackets truncate the sum to the unit interval. Emergency pressure $p$, requested relief intensity $q$, noncompliance risk $n$ and opportunism $o$ are generated attributes. I give a later reversal $L=0.10$, no later event $L=0$ and every other later event $L=-0.04$. Even a certiorari or argument label earns that last credit. With no triggered procedure I assign $D=0$. The three original weights are 0.08 for reasons, 0.10 for acceleration and 0.08 for automatic review.
+
+For example, consider a triggered matter with $B=0.30$. A shadow stay without a later event scores $0.30+0.02+0.16+0.18=0.66$. A stay followed by automatic review and the model's affirmance scores $0.30+0.02+0.16-0.04-0.08-0.10-0.08=0.18$. When I set the three weights to zero the second score rises to 0.44. The remaining 0.22 gap follows entirely from the shadow surcharge and the later-event credit. No difference in observed behavior is necessary to produce it.
+
+The score enters the model twice in conceptually different ways. It values an event, and it affects later behavior. Preliminary conflict assigns disruption a weight of 0.12. That conflict enters modeled noncompliance and resistance. The outcome updates accumulated conflict, executive emergency strategy and learning for later matters. Even when I zero the three weights in equation~\ref{eq:score}, one learning equation separately subtracts 0.08 for reasons and 0.10 for acceleration. A zero-credit run isolates three coefficients in one equation. The rest of the model remains structured by the rules.
+
+\subsection{Comparisons, random draws and precision}
+
+I distinguish three experiments. First, I reproduce the earlier draft's package and rule comparisons using its input version and original random-stream positions. I repeat them after changing the definition of a grant. Second, I run the paired experiment described here. Third, I rebuild the broader campaign of 27 designs in 20 environments, with 80 runs of 64 matters. The campaign uses the original design-specific streams. I report that material in the supplement and keep it out of the paired estimates.
+
+The primary estimand is the alternative's mean disruption minus the current-like mean at the same weights. In the paired experiment I use the same generated world, matter identifiers, initial selection draws and case-level shocks across designs. Separate random streams index the case and decision stage. For voting and recusal they also index the generated member. Thus an extra draw for a response does not shift the next case's vote. Different policies can still change who serves or which decisions arise. I allow the resulting histories to diverge. The order of matters within one court matters for its later behavior.
+
+I vary each of the three credits over zero, half and full weight in all 27 combinations. I also vary them together in tenths. In the fixed-history analysis I apply each score to each matter on its original path, including truncation, before averaging. In the live analysis I start from the same initial conditions and let the revised scores enter the state transitions. I then remove the later-event term as well. After inspecting those results I conduct two additional fixed-history checks, removing the shadow surcharge and the incremental charge for relief. I label these last two checks exploratory.
+
+I set the primary contrasts, seed sequence, precision rule and reading band in a dated internal plan after seeing the earlier draft and exploratory results, before the new paired runs. The first seed is 20260501. I add 12 seeds at increments of 10000019 and use 60 replications per seed. For each replication I combine the eight environments before estimating a standard error. For a mean difference the standard error is the standard deviation of 780 paired differences divided by $\sqrt{780}$. For a ratio I pool the numerators and denominators first, then use paired linearization. The resulting 95\% intervals measure Monte Carlo error conditional on the model and the environments \jlcite{Morris2019}. Treating all matters as independent would ignore both pairing and state dependence.
+
+The plan calls for one additional equal batch only if any primary full- or zero-credit interval has a half-width above 0.002. The largest is 0.00072, so I stop after 13 seeds. I use $\pm0.010$ as a descriptive band around zero, following the earlier reading convention. It has no estimated legal or welfare significance. I distinguish a precise small difference from one that falls outside that band.
+
+For each of the 104 seed and environment combinations, an identical design in a second position, a reversed order of the designs and an isolated replay in the original position give identical comparator results. The permutation also preserves the other arms. I check that original-path scores reproduce the live full-credit scores, that the pre-rule denominators match and that every counted grant changes interim relief.
+
+The supplement reports the campaign's alternative priorities in Table~S1 and the underlying measures in Table~S2. Table~S3 maps the links among outcomes and Table~S4 gives representative coefficients. Tables~S5--S10 report the replay, environmental differences, individual credits, feedback, seed ranges and penalty thresholds.
+
+\subsection{Research tools}
+
+I use Java for the generated courts and Python for paired estimation, source reconciliation and exhibits. OpenAI Codex assisted with writing and testing code, tracing the grant definition, locating public documents, reading orders and comparing results. The study uses deterministic simulation and arithmetic for the reported estimates. The application examples are preliminary documentary checks. No language model supplies an independent legal rating. The supplement describes the task instructions, source types and checks.
+
+\section{Results}
+
+\subsection{Which applicants receive relief?}
+
+The earlier program counted a case as granted if the court either issued a stay or accelerated the merits. The distinction is easiest to see in the baseline environment of the larger campaign. The restraint package reported grants in 100\% of its emergency procedures despite awarding no stays. The corrected run accelerates 35.4\% of all matters and grants interim relief in none. This correction changes later decisions as well as the count. For example, a request above the intensity threshold that leads only to acceleration now enters the model's learning process as an unmet demand for relief.
+
+Table~\ref{tab:procedure} gives the paired results. Automatic review accelerates 44.9\% of all matters. About 24.0\% receive both acceleration and relief and 20.9\% receive acceleration alone. In contrast, the written rule gives each triggered matter at most one of those two outcomes. The current-like court has no required reasons, though its broader explanation indicator is positive in 15.5\% of all matters.
+
+\input{tables/procedure_levels}
+
+Changing the denominator changes the interpretation. Among triggered matters, the proportion granted rises from 31.2\% to 53.4\% under automatic review. But fewer matters trigger the procedure. Conditioning on that event selects a different set of cases after the intervention. Among the same 38,132 explicit requests, the increase is 7.8 percentage points, from 62.3\% to 70.1\%.
+
+This distinction matters especially for the written rule. Relative to the current-like design, the increase in stays is 7.03 percentage points of all matters (95\% interval 6.93 to 7.13). Matters outside the request population account for 6.95 of those points. Within the request population the increase is only 0.65 points (0.35 to 0.94). The larger figure tells us much more about the generator's ability to invoke an emergency procedure in other disputes than it does about the likely fate of an application.
+
+The model cannot say how long a stay lasts. To illustrate the consequence, suppose that every stay lasts seven days. I obtain 4.36 days under a stay per explicit request for the current-like court and 4.90 days under automatic review. The automatic arm breaks even at 6.22 days per stay (6.20 to 6.25). Shorter stays would reverse the exposure comparison.\footnote{I hold the current-like duration at seven days and solve $7(0.623020)/0.700645$ for the break-even duration. I average over requests, including those with no stay.} A higher grant rate and shorter exposure can therefore coexist. The simulation supplies the rates and leaves the durations open.
+
+\subsection{What survives the correction?}
+
+An earlier exploratory comparison raised the possibility that automatic review would increase disruption once I removed the direct credits. At the original seed and in the same simulation position, its difference moved from $-0.11224$ to $+0.00681$. In each of 12 additional seeds the latter difference was positive, between $+0.00306$ and $+0.00842$. These small increases belong to the earlier implementation.
+
+Replaying the experiment with the corrected grant definition gives $-0.14418$ at full credits and $-0.03682$ without them. The other 12 zero-credit comparisons range from $-0.03645$ to $-0.03292$. The earlier sign change disappears. Counting acceleration as relief had charged the automatic rule for every accelerated matter without a stay. The revised model also changes the later-event branch and the feedback from unmet requests. The replay measures the combined consequence of the correction.
+
+\input{tables/primary_contrasts}
+
+The paired experiment reaches the same conclusion with all the designs facing the same shocks. Mean disruption on the current-like court is 0.2153. The three alternative rules lower it by 0.0753, 0.1435 and 0.1539 at full credits (Table~\ref{tab:primary}). Removing the three credits leaves about one-third, one-quarter and just under half of those reductions, respectively. For automatic review the paired first-seed difference moves from $-0.14348$ to $-0.03521$. The other twelve zero-credit estimates lie between $-0.03598$ and $-0.03474$.
+
+The package and rule results are close for this outcome. The distinction between the written rule and writing alone is much larger. Merely requiring reasons lowers the full score by 0.0392. Without the direct credit the decrease is 0.0011. The additional changes to granting and scheduling in the written rule account for most of what survives.
+
+\begin{figure}[htbp]
 \centering
-\input{figures/model_flow}
-\caption{Core state transition for the shared-world simulator. The same filed dispute can be screened out, settled, routed to emergency disposition, transferred to merits review, or carried into post-decision implementation depending on access path and institutional design.}
-\Description{Flowchart showing filed universe, access path, admission screen, screen-out, settlement, emergency route, merits route, decision, post-decision response, and output diagnostics.}
-\label{fig:model-flow}
+\BeginAccSupp{method=escape,ActualText={As all credits increase from zero to full the written rule moves from minus 0.025 to minus 0.075. Automatic review moves from minus 0.035 to minus 0.144. No interim relief moves from minus 0.072 to minus 0.154. Writing alone moves from minus 0.001 to minus 0.039.}}
+\input{figures/score_credits}
+\EndAccSupp{}
+\caption{Changing the three credits together. Each line joins eleven live estimates. The shaded area spans $-0.010$ to $+0.010$. The vertical scale gives the alternative minus the current-like score. I plot simulated data with AI-assisted code.}
+\label{fig:credits}
+\Description{All three rule substitutions remain below the shaded area. Writing alone leaves the shaded area between twenty and thirty percent of the original credits.}
 \end{figure}
 
-Each scenario supplies a court design. The design selects reviewers, applies recusal rules, routes cases to full-court or panel review, determines emergency relief procedure, applies voting thresholds, optionally invokes cross-checking or council review, and optionally allows legislative or popular override. Appointment rules include president-senate selection, nonpartisan commissions, legislative supermajority selection, lottery or rotating panels, and judicial-electorate selection. The judicial-electorate mechanism separates the voting pool from the nominee pool, so the model can distinguish all federal judges, federal appellate judges, selected circuits, state high-court judges, and combined federal/state high-court electorates from narrower or broader nominee eligibility rules. Emergency applications carry applicant type, application class, requested relief, response request, full-court referral, status-quo effect, public disagreement risk, and merits follow-through. Emergency orders can also create downstream effects through status-quo disruption, opportunistic emergency filing, unexplained relief, merits follow-through, and later public disagreement. Strategic actors choose whether to comply, evade, reenact, flood emergency applications, organize override campaigns, or pressure appointments. Their response is split into formal legal response and practical implementation response, including repeal, replacement, narrowed reenactment, weak-form override, amendment, court-curbing, delay, administrative substitution, symbolic compliance, bureaucratic resistance, and open noncompliance.
+Figure~\ref{fig:credits} shows why the distinction persists. At every tested combination of the three weights, the three rule differences lie below $-0.010$. Writing alone passes that boundary between 20\% and 30\% of the original weights. Linear interpolation puts the crossing at 23.2\% with feedback and 21.9\% on fixed histories. The direct reason credit alone varies for this comparison. I use the crossing to describe how much value the model has to place on a written procedure to put the result outside the reading band.
 
-The model uses shared worlds to make institutional comparisons sharper. Within a run, every scenario sees the same filed matters and legislative-output profile. Differences in outputs therefore come from the institutional rule bundle and its induced strategic responses, not from a different case draw. Across runs and stress cases, the world generator changes appointment capture, emergency pressure, rights risk, democratic mandate, public attention, executive defiance, and imported legislative quality. This gives the study both within-world comparison and across-assumption sensitivity.
+The size of the remaining differences depends on the environment. At zero credits the written, automatic and no-relief differences are $-0.0143$, $-0.0214$ and $-0.0342$ in the baseline. They reach $-0.0408$, $-0.0519$ and $-0.1281$ in the application surge. Writing alone rounds to zero there. The choice of environments and how often each occurs matter to any extrapolation.
 
-The current design surface is deliberately broader than the tabled scenarios. Court size may be odd or even; terms may be life, fixed, staggered, renewable, or retirement-age bounded; removal may be impeachment-like, supermajoritarian, or external-review based; recusal may leave replacement, vacancy, or quorum consequences; remedies may require different thresholds for invalidation, emergency relief, or override; and judicial-electorate selection may vary both the voting electorate and the nominee eligibility pool. The scenario catalog includes randomized merits panels with en banc correction, mandatory written emergency reasoning, automatic merits follow-up, strong recusal enforcement, jurisdiction-stripping constraints, legislative override windows, constitutional remand, public-interest litigation filtering, a broad judicial-electorate selection design, and bundled systems that combine emergency integrity, remand-and-override, panel-and-jurisdiction, or council-and-concrete-review safeguards. The diagnostics vary assumptions around these bundles rather than presenting every possible combination as if it were substantively meaningful.
+\subsection{How much of the difference comes from scoring?}
 
-The twenty-seven reported designs fall into six families. Emergency-process designs change reason giving, merits follow-through, expiration, and relief-without-merits rules. Appointment and selection designs change term regularity, commission screening, legislative selection, court size, or judicial-electorate voting. Access and filtering designs change petition, public-interest, jurisdiction-stripping, or constitutional-complaint routes. Routing and correction designs change panels, en banc review, cross-checking courts, or constitutional councils. Post-decision designs change remand, override, rights carveouts, or implementation response. Bundled designs combine several of those mechanisms to test whether apparent emergency gains survive cost, compliance, and conflict tradeoffs.
+Holding the original histories fixed gives a zero-credit difference of $-0.0369$ for automatic review. Rerunning behavior changes that contrast by $+0.0015$. For the written and no-relief rules the changes are both about $+0.0008$. In this experiment the mechanical effect of rescoring is much larger than the additional effect of behavioral feedback on the mean.
 
-That choice keeps the paper focused on institutional mechanisms rather than arbitrary parameter permutations.
+Removing one credit at a time reveals a further identification problem. Under automatic review, reasons and automatic status apply to exactly the same procedures. With equal weights, removing either credit alone gives the same live difference of $-0.1159$. Removing speed alone gives $-0.1078$. The design offers no behavioral comparison between automatic review with and without reasons. The effects of changing credits also need not add up, because I truncate scores and allow feedback.
 
-An individual simulated dispute moves through the model as follows. First, the filed universe draws a legal domain and case type, then applies the imported legislative-output profile to the case's quality, mandate, rights burden, and conflict potential. Second, the access-path module assigns the procedural route. Third, the admission filter applies path-specific signals and either screens the matter out, settles it, or transfers it to emergency or merits review. Fourth, the scenario's court design determines reviewers, recusals, quorum effects, panel or en banc routing, voting thresholds, reason giving, cross-court or council checks, and emergency merits follow-through. Fifth, the decision creates a formal legal response, a practical implementation response, a precedent-durability value, and an emergency downstream effect. Enforcement capacity, lower-court resistance, lower-court compliance, and elite acceptance then feed the process-legitimacy and constitutional-conflict indices.
+\input{tables/path_accounting}
 
-\section{Calibration and Plausibility Checks}
+Even without the three credits, the score still rewards a later event other than reversal. When I remove the later-event term too, the live automatic difference shrinks to $-0.0160$. The written and no-relief differences are $-0.0193$ and $-0.0520$. Automatic review thus loses its advantage over the written rule. This comparison is particularly revealing because the automatic rule reuses the grant vote at the later disposition. There is no opportunity there for a changed record or a changed mind to produce a reversal.
 
-Calibration is limited to plausibility checks. Normalized source observations are drawn from the Supreme Court Database, Harvard Law Review Supreme Court statistics, the Supreme Court Shadow Docket Database, Black and Epstein's recusal data, and official Supreme Court Journal and docket records \jlcite{SupremeCourtDatabaseCodebook2025,HarvardLawReviewStatistics2025,ShadowDocketDatabase2025,BlackEpsteinRecusal,SupremeCourtJournalOT2023,SupremeCourtJournalOT2024,SupremeCourtDocketOT2023,SupremeCourtDocketOT2024}. Comparative synthesis rows generated during project research serve as structured design-context inputs with source names, URLs, confidence labels, validation-use fields, denominator notes, and coverage scopes. Source rows are classified as strict validation, loose calibration, proxy, mechanism, or design-prior checks. Only strict-validation rows approximate source denominators; proxy and mechanism rows are used as plausibility checks.
+Table~\ref{tab:accounting} follows the original histories through two additional, exploratory changes. Removing the surcharge for the shadow route puts the written and automatic comparisons slightly above zero. Both stay inside the descriptive band. To see where the automatic result changes sign, let $s$ be the surcharge and retain the 0.16 charge for interim relief. The difference is $0.00856-0.14787s$. Only the current-like design in this pair uses the shadow route. The zero occurs at $s=0.0579$ (0.0562 to 0.0596). To reach $-0.010$ requires a surcharge of 0.1255. For the written rule the corresponding thresholds are 0.0428 and 0.1105. The original surcharge is 0.18.
 
-For certiorari-stage screening, the replication data independently enumerate Journal-count-defined paid and in-forma-pauperis docket ranges for OT2023 and OT2024. The two cohorts contain 8,076 dockets and 7,716 certiorari petitions. Three OT2024 petitions remained pending or held at the July 26, 2026 snapshot, so that term's grant/GVR rate uses 3,680 resolved petitions. Table~\ref{tab:certiorari-multi-term} preserves each term's numerator and denominator. The largest two-term movements are a 2.93 percentage-point decline in relist presence and a 2.04-point increase in Court-requested responses among paid petitions. With only two terms, those changes describe short-window variation rather than a trend, stable population parameter, or causal effect.
+Prohibiting interim relief still looks favorable at a surcharge of zero. That rule avoids the charge for every stay. With no shadow surcharge it reaches $-0.010$ at a relief charge of 0.0482. Removing both charges leaves all three contrasts within 0.007 of zero. What remains reflects differences in when procedures arise and which disputes enter them, on histories shaped by the original scores. This calculation cannot estimate what actors would do in a world that placed no value on those events.
 
-A separate field audit distinguishes populated entries from substantive coding. The 30 CVSG-requested certiorari petitions have filing markers but no coded recommendation direction; an additional CVSG row belongs to non-certiorari intake. Unresolved court-origin and actor categories likewise remain incomplete. The replication materials preserve a full petition coding queue and a fixed 40-petition pilot selected across term and paid/IFP strata without using outcomes. AI-assisted extraction and audit scripts produce deterministic artifacts from frozen source inputs; automated legal-treatment candidates remain subject to independent human review. These are acquisition priorities, not new behavioral observations.
+\subsection{Who benefits and at what cost?}
 
-\input{tables/certiorari_multi_term}
+The disruption score is only one way to assess a temporary remedy. Table~\ref{tab:secondary} puts it alongside outcomes generated elsewhere in the model. These outcomes share inputs and, in some cases, use disruption itself. Their agreement does not provide independent validation.
 
-These observations cover docketed intake only. They exclude undocketed submissions, are not limited to constitutional-review petitions, and do not establish issue mix, specialist-counsel, or split-quality patterns. The OT2024 cohort is a published-statistics snapshot: its manifest separately discloses four same-cutoff-date public dockets above the Journal count-defined ranges.
+\input{tables/other_outcomes}
 
-A separate direct aggregate benchmark measures doctrinal uptake rather than docket intake. The public replication file for Masood, Kassow, and Songer contains 876 formally argued Supreme Court precedents from the 1995--2004 terms, including 861 rows eligible for the article's main models, and accumulates lower-court Shepard's treatment counts through 2016 \jlcite{MasoodKassowSonger2019,MasoodKassowSongerReplication2019}. Across all 876 precedents, the source records 235,256 followed treatments and 38,297 adverse or distinguished treatments, yielding an 86.0\% followed share among directional treatments. Among the 223 source-flagged constitutional-issue precedents, 47,370 followed and 17,753 adverse treatments yield a 72.7\% directional followed share.
+Consider claimants facing a rights burden of at least 0.45. The original measure gives full credit for invalidation or for relief on the shadow route, 0.35 for a settlement in the absence of full credit, and otherwise 0.55 for a constitutional remand. A reasoned stay alone earns nothing. Under this definition, the written rule lowers average claimant credit by 0.1085 ($-0.1109$ to $-0.1061$). If a stay protects a claimant equally well on either route, the same events imply a gain of 0.0477 (0.0465 to 0.0490). Which stay actually protects a claimant would depend on who sought relief, its scope and its duration. The model does not establish equivalence. The reversal identifies the cost of assuming a difference without measuring it.
 
-Those shares are bounded doctrinal-uptake descriptions, not practical-compliance rates. The released unit is a Supreme Court precedent, not an individual lower-court opinion; aggregate counts weight heavily treated precedents more heavily, omit exposed but non-citing or ignored cases, and do not disclose treatment dates, lower-court identifiers, remedies, or implementation events. The constitutional subset's directional share is therefore shown as proxy context with a scale mismatch to the simulator's synthetic case-average \texttt{lowerCourtCompliance} score, not as its validation target.
+All three rules raise the simulated lower-court response index and reduce the frequency of modeled government noncompliance. Under automatic review the latter falls by 3.01 percentage points (2.94 to 3.09). Removing the direct credits reduces the difference to 1.98 points. The model uses conflict to generate noncompliance and includes disruption in conflict. It also rewards reasons and speed elsewhere. A modest change in mean disruption from feedback can coexist with a sizable change in a second outcome.
 
-A separate environmental cohort supplies a bounded descriptive event layer. Five decision-specific CourtListener searches explicitly select published federal circuit and district opinions filed during the 730 days after \emph{Rapanos}, \emph{Massachusetts}, \emph{Utility Air Regulatory Group}, \emph{Michigan}, and \emph{Sackett} \jlcite{CourtListener2026}. After provider-cluster deduplication with a stable cluster-identifier tie-breaker, the extract contains 191 citation-linked opinion documents and a 65-cell decision-by-circuit frame for nationwide precedential applicability and published-citation presence. Public full text and source-decision context are available for 115 documents, but missingness varies sharply by decision and opinion-document type. Conservative target-linked rules flag five applied candidates and one distinguished candidate; 109 are citation-only and 76 remain unclear. The directional values remain pending expert legal review. A zero-citation cell records no observed published citation, not empirical exposure, ignored precedent, or noncompliance.
+The administrative cost comparison illustrates a different problem. The written and automatic rules each add 0.03 to the cost of every admitted matter, even one without emergency action. A separate charge applies to the procedure itself. The written package adds 0.0806 index units per matter (0.0804 to 0.0809). Changing only the written rule adds 0.0378 (0.0377 to 0.0380). Writing alone adds 0.0234. Attributing the package result to the time needed to write an order would more than triple the modeled cost of writing alone. None of these indices measures staff hours or dollars.
 
-The practical layer preserves the complete purposive five-case sample and three-part agency-response classifications in Gurganus's study of salient environmental decisions \jlcite{Gurganus2025}. Four episodes are classified as compliant and \emph{Rapanos} as narrowly compliant, with each row joined to an official agency or Federal Register action and a structured Table 1 transcription. The sample is statutory, salient, purposive, and contains no noncompliant outcome. Its four-to-one composition describes selected case studies, not a compliance probability, general resistance rate, or target for \texttt{governmentNoncomplianceRate}.
+\section{What can an application history establish?}
 
-Table~\ref{tab:calibration-guardrails} reports representative guardrails rather than every source row. It shows the type of check being applied: a current-like design should have plausible docket composition, invalidation, recusal, and emergency-order behavior, while a no-emergency-relief-without-merits design should sharply suppress emergency relief without erasing emergency merits acceleration.
+I use recent U.S. Supreme Court records to examine whether the distinctions in the model can be observed. This audit has a different population and purpose from the experiment. I select actions marked as emergency applications and full-Court actions in the frozen 2023 and 2024 Term extract of the shadow docket database \jlcite{KastellecTaboni2026}. The 241 actions occupy 227 term and docket combinations. The source codes 31 grants in 30 matters, 200 denials, two mixed actions, one dismissal and seven entries without a resolved category. The initial extract contains no external links documenting follow-up. These counts describe the extract. A denominator of all applications filed would also need applications resolved by an individual Justice and applications still pending.
 
-\input{tables/calibration_guardrails}
+I locate all 227 Court histories and match them to 227 distinct application numbers. Fourteen matters have two source rows. In five of those matters a stay and a vacatur appear on the same date. Counting each row as a separate request could count both a decision and the dissolution of a preceding hold. In another matter the Court dismisses the stay request as moot, grants review and directs the court below to continue withholding its mandate.\footnote{See \href{https://www.supremecourt.gov/docket/docketfiles/html/public/23-939.html}{No. 23-939, February 28, 2024}. The application is No. 23A745. The source grant code alone cannot distinguish the three acts.} Eligibility, the remedy requested and the change in legal position each require a separate field.
 
-\input{tables/calibration_classification}
+Consider the order in \emph{Department of Homeland Security v. Texas} on January 22, 2024. The Court vacated a Fifth Circuit injunction. It reported four contrary votes. Those votes supply neither a reason of the Court nor a separate opinion. Four days later the Fifth Circuit ordered a limited remand for additional fact finding. The district court entered findings on March 26, day 64. A count of subsequent activity finds an event in the first month and another by six months. The remand and findings alone cannot establish who took action on the ground or how long the legal position lasted.\footnote{See \href{https://www.supremecourt.gov/docket/docketfiles/html/public/23A607.html}{No. 23A607, January 22, 2024}, \href{https://www.courtlistener.com/docket/68058529/117/state-of-texas-v-dhs/}{Fifth Circuit No. 23-50869, document 117-1, p. 3}, and \href{https://www.courtlistener.com/docket/67909144/98/state-of-texas-v-us-department-of-homeland-security/}{W.D. Texas No. 2:23-cv-55, document 98, pp. 1 and 26}. The \href{https://www.ca5.uscourts.gov/opinions/pub/23/23-50869-CV1.pdf}{November 27 appellate opinion, pp. 11--12}, recounts that sequence after the proposed observation window.}
 
-Table~\ref{tab:calibration-classification} is a safeguard against overstating the evidence. Strict-validation rows are closest to empirical denominators, loose-calibration rows are plausibility checks, proxy rows are warning lights, mechanism rows test whether coded mechanisms move in the expected direction, and model-prior rows document institutional coding assumptions. A scenario does not become empirically validated because it passes a proxy or mechanism row.
+For a source coverage check I include all 30 matters with a grant code and a proposed stratified draw of 30 of the other 197. Selection within term and request class uses a fixed ranking independent of subsequent events. The 60 matters comprise 57 provisional dispute groups. I find an application link in 59 and a separate lower-court document link in 16. The latter share is 22.8\% after weighting for the draw. An illustrative interval clustered by dispute is 9.5\% to 36.1\%. Some applications include an order in an appendix. A separate link measures the ease of obtaining a document, not its existence. Three strata contribute only one sampled matter each. The interval describes sensitivity to variation among the provisional groups.
 
-\input{tables/calibration_quality}
+The proposed follow-up asks when a later act first changes the operative position for the same parties and remedy. It records changes through day 180 and separately through day 30, and records the position on each date. A modified order may already have expired by then. Administrative holds, partial grants, renewals, denials and unresolved applications require different starting positions. A legal change requires proof of its effective scope. Implementation requires an identifiable actor, an opportunity to comply and evidence of conduct. A missing notice proves none of these things.
 
-Table~\ref{tab:calibration-quality} adds a quality audit for representative rows. It reports range width and distance from source median so that a broad interval does not masquerade as strong validation. Rows with proxy, mechanism, or design-prior uses remain useful guardrails, but their passing status should not carry the evidentiary weight of a denominator-matched validation target.
+The protocol awaits independent review. No approved outcomes exist at either horizon, so the bounds on a binary rate still span zero to one. The selected records cannot identify the effect of granting relief. I reserve a later filing cohort from model fitting, subject to removing previously examined disputes. The simulator currently produces neither an application-time forecast for an identified litigant nor a probability of a later legal change. Comparing the disruption index to a historical grant rate would compare different quantities. I therefore make no prediction claim.
 
-\input{tables/pathway_validation}
+\section{Implications}
 
-Table~\ref{tab:pathway-validation} is the denominator audit. Certiorari screening, emergency applications, individual complaints, QPC/concrete referrals, lower-court compliance, and override/remand behavior are shown as separate source-comparison pathways. The table records both the manuscript-use label and the denominator compatibility judgment because a source row that is strict within its own dataset can still be only proxy context for a simulator metric.
+An emergency rule can appear successful because it suppresses a costly event, reclassifies it or genuinely changes the later course of a dispute. In this model, correcting the event count rescues the sign of the automatic-review result. It does little to establish the value of automatic review. The later vote is already determined, and much of the remaining reduction reflects a price on the route by which the current-like court grants a stay.
 
-\section{Metrics}
+The differences also identify where evidence could change the answer. An estimate of stay duration would help decide whether more grants mean more time exposed. Evidence about the beneficiaries of a stay could resolve the reversal in claimant credit. Evidence on the disposition of additional cases brought to review would test the assumption that the later decision routinely confirms the earlier one. A series restricted to grants that already attracted merits review would leave that last question open.
 
-The paper-facing metrics are grouped into four categories. Direct procedural outputs include petition filing, court-requested response, CVSG request, admission, emergency order, emergency grant, reasoned emergency order, merits acceleration, recusal, panel, en banc, council warning, remand, public-interest filtering, and override rates. Direct outcome outputs include claimant success, invalidation, precedent durability, lower-court compliance, government noncompliance, elite acceptance, emergency downstream effect, and domain-specific claimant success. Constructed indices include emergency irregularity, emergency legitimacy risk, the constitutional-conflict index, and the process-legitimacy index. Normative reading aids include the directional score and alternative priority scores in Table~S1 in the technical supplement.
-
-Emergency irregularity measures opaque, opportunistic, or merits-displacing emergency intervention. Process legitimacy is a modeled index based on visible procedure, emergency risk, partisan alignment, appointment pressure, and court-curbing response. Rights-claimant success is reported separately from rights protection and disaggregated by legal domain.
-
-The directional score is an appendix reading aid. It averages a stability/rights score, a legitimacy/control score, rights-claimant success, precedent durability, lower-court compliance, elite acceptance, and administrative feasibility. Because that is a constitutional theory rather than a neutral measurement choice, the main results do not order designs by the directional score. Appendix Table~\ref{tab:metric-semantics} records the denominator or scale for representative metrics.
-
-When a reform directly changes a component used in an index, movement in that index is treated as a design implication rather than a standalone discovery. The analysis emphasizes cases where downstream measures also move, including rights-claimant success, emergency downstream effects, lower-court compliance, government noncompliance, constitutional conflict, or administrative cost.
-
-\subsection{Non-Mechanical Diagnostics}
-
-The central diagnostic question is whether emergency-process rules move downstream disruption, rights-claimant success, lower-court compliance, government noncompliance, and administrative cost after the direct procedural regularization is set aside. Table~\ref{tab:non-mechanical-diagnostics} reports that check for the main emergency-review designs. Emergency irregularity remains a diagnostic of procedural regularization; the downstream-only column deliberately excludes emergency irregularity and process legitimacy.
-
-\input{tables/non_mechanical_diagnostics}
-
-Process legitimacy is treated with similar caution because it includes visible-procedure, emergency-risk, emergency-irregularity, partisan-alignment, appointment-pressure, and court-curbing channels. Table~\ref{tab:process-legitimacy-robustness} recalculates the index after removing selected penalty families and adds an implementation-only comparison. The point is to show how much of the legitimacy pattern depends on directly coded emergency and partisan channels rather than on downstream implementation behavior.
-
-\input{tables/process_legitimacy_robustness}
-
-Figure~\ref{fig:domain-claimant-success} illustrates why the domain-specific claimant-success measures are kept separate. Designs can look similar on aggregate rights protection while moving success rates differently for rights, structural, election, executive-power, administrative-law, and economic-regulation disputes.
-
-\begin{figure}[hbt!]
-\centering
-\input{figures/domain_claimant_success}
-\caption{Domain-specific claimant-success changes relative to the current-like baseline. The aggregate rights-protection score can hide domain shifts, especially for election, structural, executive-power, administrative-law, and economic-regulation cases.}
-\Description{Heatmap comparing claimant-success changes from the current-like baseline by legal domain across selected court designs.}
-\label{fig:domain-claimant-success}
-\end{figure}
-
-\section{Emergency-Review Results}
-
-The simulation study compares twenty-seven institutional scenarios across twenty assumption cases: the original broad cases, sensitivity sweeps for appointment capture, emergency pressure, rights risk, and democratic mandate, plus adversarial stress cases for appointment timing, emergency-application flooding, override evasion, recusal pressure, and court-expansion retaliation. The reported run used 80 runs per case, 64 filed matters per run, seed 20260501, and an imported legislative-output profile. Because written reasons, merits follow-through, and merits acceleration are built into the emergency-procedure rules, the main result is not that those rules mechanically lower the emergency-irregularity diagnostic. The more important result is that several emergency-process designs also reduce downstream emergency disruption while preserving aggregate rights outputs under the baseline assumptions, though with administrative-cost and domain-specific claimant-success tradeoffs. Appointment, panel, council, override, and judicial-electorate reforms mainly shift legitimacy, access, compliance, administrative-cost, or conflict channels.
-
-Figure~\ref{fig:emergency-profile} is the main visual result. Similar rights and stability averages can coexist with very different emergency profiles, so the manuscript reports emergency irregularity, emergency legitimacy risk, and process legitimacy separately.
-
-\begin{figure}[hbt!]
-\centering
-\input{figures/emergency_profile}
-\caption{Emergency-review profile for selected institutional designs. Designs that are similar on rights protection and legal stability can differ sharply on emergency irregularity, emergency legitimacy risk, and process legitimacy. Emergency irregularity and process legitimacy are related constructed diagnostics, so the figure should be read as an emergency-procedure profile rather than three independent validation targets.}
-\Description{Horizontal bar chart comparing emergency irregularity, emergency legitimacy risk, and process legitimacy across selected court designs.}
-\label{fig:emergency-profile}
-\end{figure}
-
-\input{tables/emergency_walkthrough}
-
-Table~\ref{tab:emergency-walkthrough} gives the simplest shared-world intuition. Under the emergency-application-flood assumption case, written reasons, automatic merits follow-up, and no-relief-without-merits rules alter the route from emergency filing to reasons, merits acceleration, emergency irregularity, downstream disruption, rights-claimant outcomes, lower-court compliance, administrative cost, and process legitimacy. The emergency-rights column is included because a procedure that suppresses emergency relief would be unattractive if it preserved regularity only by denying urgent rights claimants a usable route.
-
-\input{tables/v2_selected}
-
-Table~\ref{tab:v2-selected} reports selected diagnostics with movement labels relative to the current-like baseline. The stylized current-like court has substantial modeled rights protection in this run while also carrying higher emergency irregularity. Written reasons, automatic merits follow-up, and no-relief-without-merits review reduce emergency irregularity or downstream effects more directly than judicial-electorate selection or randomized panels, which are better understood as appointment-insulation or routing/correction mechanisms. The cost column is included in the main table because emergency regularity is often purchased with added procedure, merits acceleration, or docket-processing load.
-
-\subsection{The Price of Emergency Regularity}
-
-Emergency regularity is not free in the reported simulations. Reason-giving requirements add explanation costs, automatic merits follow-up moves emergency pressure into the merits docket, and no-relief-without-merits rules can preserve procedural discipline only if urgent claimants still have a timely merits route. Those costs are visible in administrative cost, merits acceleration, emergency-rights claimant success, and lower-court compliance rather than in emergency irregularity alone. The institutional lesson is therefore not that emergency restraint is uniformly superior; it is that rules that discipline emergency relief should be evaluated by their downstream disruption and capacity demands.
-
-\input{tables/mechanism_summary}
-
-Table~\ref{tab:mechanism-summary} reports the mechanism-level paired contrasts with movement thresholds instead of a long decimal grid. Emergency restraint, written emergency reasoning, automatic merits follow-up, and the emergency-integrity bundle are the rows most directly connected to the paper's claim. Strong recusal enforcement, judicial-electorate selection, randomized panels, constitutional remand, public-interest filtering, jurisdiction-stripping constraints, and legislative override windows remain important because they test whether non-emergency mechanisms reduce arbitrary emergency power or merely move costs into access, compliance, administrative burden, or conflict.
-
-\section{Sensitivity and Robustness}
-
-Table~\ref{tab:uncertainty-bands} reports named-prior uncertainty bands from the parameter sweep. The overlap among the leading designs is the main point. The model is more informative about tradeoff patterns, such as emergency-restraint reducing emergency irregularity and dual-court designs increasing conflict under the current disagreement rule, than about fine ordinal rankings among close scores.
-
-\input{tables/uncertainty_bands}
-
-\input{tables/sampled_prior_uncertainty}
-
-Table~\ref{tab:sampled-prior-uncertainty} adds a stricter uncertainty check: instead of only changing named assumption cases, it samples prior distributions over polarization, appointment capture, public pressure, emergency share, justice-pool size, and legislative-output profile components. Overlapping uncertainty bands are interpreted as mechanism contrasts, not rankings.
-
-\input{tables/sensitivity_drivers}
-
-Table~\ref{tab:sensitivity-drivers} identifies the assumption cases that drive the top cluster. High-emergency and high-conflict priors make emergency and conflict mechanisms more influential, while rights, compliance, lower-court-resistance, and emergency-power caveats identify the tradeoffs that carry through the sweep.
-
-\section{Limitations}
-
-Five limitations matter most. First, the parameter weights are not estimated coefficients. They are literature-informed and design-prior coding choices tested through shared-world comparisons and sensitivity sweeps. Second, the main emergency-irregularity result is partly endogenous to the model design: written reasons, merits follow-through, and merits acceleration are components of the emergency-irregularity formula, so reductions in that index should be read as design implications rather than independent findings. The more probative results are downstream changes in emergency disruption, rights-claimant success, lower-court compliance, government noncompliance, conflict, and administrative cost. Third, denominator matches remain weak for several pathways, especially emergency applications, lower-court compliance, comparative access paths, and override/remand behavior. The paired OT2023-OT2024 certiorari extracts close count-defined paid/IFP docketed-intake denominators and direct docket-visible CFR and CVSG fields for two terms, but they exclude undocketed submissions, are not constitutional-review-only, leave issue/counsel/split/vehicle coding open, and retain partial petitioner/respondent and merits fields. Three OT2024 certiorari outcomes remain pending or held, and the OT2024 snapshot excludes four same-cutoff-date dockets above the Journal count-defined ranges. The precedent-treatment extract improves aggregate doctrinal-uptake evidence. The environmental snapshot adds 191 published citation-linked opinions, 65 nationwide-applicability/citation-presence cells, and five practical episodes, but it is not an all-relevant-case opportunity or ignored-precedent denominator. Only 115 opinions have public-text context; this missingness is nonrandom, the six directional values are automated candidates pending expert review, the decisions are purposively selected statutory cases, remedy fidelity remains uncoded, and the practical sample contains no noncompliant outcome. A HUDOC-EXEC extract separately supplies bounded ECtHR execution-monitoring evidence for the monitoring-capacity pathway, but it does not validate lower-court compliance, implementation resistance, government noncompliance, or emergency downstream effects. Fourth, process legitimacy and constitutional conflict are constructed indices that combine several legal and political channels. Fifth, observed reform benchmarks are still needed before the model can be used for stronger empirical claims.
-
-The strongest next validation steps are to complete independent expert coding and adjudication for the environmental review queue; automate raw-data refresh for SCDB, Harvard Law Review statistics, shadow-docket data, and recusal data; extend the certiorari cohort beyond two terms and code respondent type, issue area, counsel specialization, alleged and genuine splits, vehicle quality, SG response and recommendation, and merits follow-through; calibrate amparo, constitutional complaint, QPC, abstract-review, and concrete-referral denominators from raw sources; expand post-decision coding beyond the five environmental cases to a relevant-case opportunity and remedy-fidelity denominator with observed resistance and noncompliance outcomes; add observed counterfactual benchmarks where institutional changes can be compared before and after reform; and benchmark the imported legislative-output profile against raw legislative simulator outputs rather than only aggregate CSV summaries.
-
-Table~\ref{tab:benchmark-readiness} converts the denominator audit into a benchmark agenda. It is a work queue, not evidence of validation: rows remain limitations until the listed source extraction or benchmark comparison is actually added.
-
-\input{tables/benchmark_readiness}
-
-The associated extraction protocol in the replication materials specifies the emergency-application fields needed to evaluate merits follow-through, reason visibility, and downstream implementation effects on an application-level denominator. Official-docket coded benchmarks cover all 31 granted source-record rows, representing 30 unique emergency matters across OT2023 and OT2024, and all 210 denied or non-binary source-record rows. The denied/non-binary slice adds application filing dates for all 210 rows, 60 court-requested response rows, 40 docket-visible reason-marker rows, and 55 repeat-filing rows, with no possible merits-follow-through rows remaining under a review-required code. One mixed-disposition source row is manually linked to a later merits docket that was granted and remained pending at the July 26, 2026 refresh. These materials support bounded all-application docket-linkage diagnostics; they do not support external implementation claims.
-
-The human-review handoff contains separate independent-reader forms, source-linked case cards, an adjudication form, and a validator for returned coding. All 16 initial environmental review rows remain pending human judgment. A separate acquisition queue maps the 241 emergency source records to 227 term/docket matters while preserving multiple order events. The four historical Journal fetch failures are cross-referenced to observations already present in the later OT2023 cohort. Neither these administrative reconciliations nor the independent AI methods review supplies human signoff. The delivered replication archive is tested by extracting it, rebuilding the analytic workflow, and comparing deterministic report and manuscript inputs.
-
-For certiorari, independently enumerated official-docket extracts close 4,222 OT2023 and 3,854 OT2024 paid/IFP dockets with zero failed fetches and identify 4,033 and 3,683 certiorari petitions, respectively. The OT2023 cohort has mature current outcomes; the OT2024 cohort retains three pending or held petitions and computes its grant/GVR rate over the 3,680 resolved rows. Both supply docket-visible filing, paid/IFP, response/CFR, CVSG, amicus-presence, relist, and cert-stage outcome fields, subject to structurally conditional blanks. The OT2024 manifest records four same-cutoff-date dockets above the Journal count-defined ranges as explicit snapshot exclusions. In the OT2023 independent reconciliation, current docket outcomes match the parsed Journal disposition slice for 3,290 dockets; 932 cohort dockets are absent from that older disposition-defined extract, and no outcome differences remain. The older 3,951-row Journal disposition seed, 3,947-row Journal public-docket join, four-row failed-page workqueue, and 115-row granted/GVR join remain independent OT2023 reconciliation slices rather than cohort denominators. The field-readiness matrix keeps petitioner/respondent and several merits fields partial and leaves issue area, specialist/former-clerk counsel, alleged and genuine split quality, split depth, and vehicle quality uncoded. For implementation and compliance, the replication materials now include the 876-precedent aggregate treatment extract and its 223-precedent constitutional-issue subset; 191 published environmental citation events and 65 nationwide-applicability/citation-presence cells; a missingness audit and pending expert-review queue; five practical environmental case-study episodes; and a HUDOC-EXEC pending leading-case monitoring extract with 1,450 rows as of July 2, 2026. These support bounded aggregate uptake, descriptive citation-presence, purposive practical implementation, and monitoring-capacity language. They do not establish lower-court treatment validity, a relevant-case opportunity or ignored-precedent rate, representative constitutional or agency compliance, remedy fidelity, government noncompliance, or emergency downstream implementation.
-
-\appendix
-
-\section{Institutional Parameter Provenance}
-\label{app:provenance}
-
-\begin{table}[hbt!]
-\centering
-\caption{Illustrative provenance map for modeled institutional features}
-\label{tab:provenance}
-\Description{Table mapping modeled institutional feature families to simulator representations and provenance status.}
-\small
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}p{1.75in}>{\raggedright\arraybackslash}p{1.65in}}
-\toprule
-Feature family & Model representation & Provenance status \\
-\midrule
-Appointment and tenure & Appointment method, judicial-electorate selector pool, judicial-electorate nominee pool, confirmation threshold, vacancy deadlock risk, term renewability, retirement age, replacement timing & Comparative institutional coding and scenario assumptions \\
-Review access & Access path, petition type, court-requested response, CVSG request, admission score, claimant type, bar capital, claim strength, vehicle quality, lower-court split depth, strategic plaintiff selection, repeat-player advantage, merits transfer, screen-out & Normalized source-register rows and modeled admission rules \\
-Emergency procedure & Application class, relief request, response request, full-court referral, reason giving, status-quo effect, merits follow-through, downstream effect & Shadow-docket source tables plus scenario rules \\
-Decision rule & Voting threshold, panel/en banc routing, quorum failure, recusal consequence, per-remedy thresholds & Court-design coding and institutional assumptions \\
-Post-decision politics & Override attempt, rights carveout, formal response, practical implementation, government noncompliance, open defiance & Comparative public-law coding and strategic actor assumptions \\
-Outputs & Stability, rights protection, claimant success, legitimacy, conflict, responsiveness, precedent durability, lower-court compliance & Simulated outcomes with calibration guardrails \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Appendix Table~\ref{tab:parameter-justification} classifies major parameter families by the source of discipline behind the coding choice. The coefficients are not estimated; the table identifies which families have direct source support, which are design priors, and which require sensitivity or external benchmark work before stronger interpretation.
-
-\input{tables/parameter_justification}
-
-Appendix Table~\ref{tab:metric-semantics} records denominators and interpretation notes for representative metrics.
-
-\input{tables/metric_semantics}
-
-The anonymous technical supplement retains alternative priority scores (Table~S1), full litigation and enforcement diagnostics (Table~S2), and coding-versus-downstream interpretation rules (Table~S3). These remain descriptive model outputs and assumptions, not empirical validation.
-
-Figure~\ref{fig:conflict-confidence} is an appendix diagnostic map. It plots the process-legitimacy index against the constitutional-conflict index for selected designs, with marker shade representing emergency irregularity. It should not be read as a two-dimensional welfare frontier because rights protection, domain-specific claimant outcomes, democratic responsiveness, and administrative cost are intentionally outside the display.
-
-\begin{figure}[hbt!]
-\centering
-\input{figures/conflict_confidence_tradeoff}
-\caption{Appendix diagnostic map of process legitimacy and constitutional conflict for selected institutional designs. Marker shade increases with emergency irregularity.}
-\Description{Scatter plot of process legitimacy against constitutional-conflict index for selected court designs. Higher vertical placement and lower horizontal placement are better, and marker shade increases as emergency irregularity rises.}
-\label{fig:conflict-confidence}
-\end{figure}
-
-\clearpage
-\section{Model Mechanics}
-\label{app:mechanics}
-
-This appendix records the main state machine and scoring formulas so the manuscript does not treat the simulator as a black box. Each run draws a filed universe from a shared world seed. For each scenario, the same filed matters are reviewed by a court process with a scenario-specific design and a scenario-specific random stream. Let $i$ index filed matters and $s$ index institutional scenarios.
-
-Admission begins with a path-specific petition probability. In the compact notation below, $c$ is legal conflict, $a$ is public attention, $g$ is SG signal, $d$ is split depth, $k$ is bar capital, $m$ is claim strength, $r$ is repeat-player advantage, $p$ is strategic-plaintiff selection, $f$ is forum-shopping pressure, $q$ is settlement pressure, and $v$ is vehicle-defect risk:
-\[
-\begin{aligned}
-P_{is}=\mathrm{clamp}_{[0,1]}(&b_{\mathrm{petition}}
- + .08c_i + .08a_i + .06g_i + .08d_i \\
-&+ .05k_i + .05m_i + .06r_i + .08p_i + .04f_i - .05q_i - .22v_i).
-\end{aligned}
-\]
-Conditional on a petition or referral, the admission score combines certiorari pressure, lower-court conflict, lower-court error, lower-court split depth, genuine split status, SG signal, court-requested response, CVSG request, amicus intensity, split maturity, relist signal, claimant type, bar capital, claim strength, vehicle quality, specialist counsel, repeat-player advantage, strategic plaintiff selection, forum-shopping pressure, settlement pressure, conditional reversal probability, access-path adjustment, institutional gatekeeping, vehicle defects, and vacancy deadlock. Merits transfer is then path-specific: emergency applications transfer through the application's merits-follow-through probability, complaints and amparo transfer at a lower rate, and ordinary referrals or cert-like paths transfer at a higher baseline reduced by settlement pressure.
-
-Table~S4 in the anonymous technical supplement records representative weights and their interpretation.
-
-After admission, the court process chooses strategic-actor response, emergency status, pre-review settlement, initial merits review, panel or en banc routing, recusals, quorum, votes, emergency order, invalidation, auxiliary-review outcome, override attempt, and post-decision implementation response. Case-level metrics are averaged over the filed universe. For example, rights-claimant success is one when a high-rights-burden claimant receives invalidation or emergency relief and partial when settlement or constitutional remand preserves a claimant's route without immediate invalidation; process legitimacy is legitimacy minus penalties for emergency legitimacy risk, partisan alignment, appointment-pressure campaigns, and court-curbing response; the constitutional-conflict index rises with conflict potential, executive defiance, lower-court conflict, lower-court resistance, accumulated state conflict, government noncompliance, emergency downstream effect, invalidating high-mandate laws, emergency relief, cross-court disagreement, override attempts, and repeated override loops.
-
-The directional score is a secondary, normative reading aid. The technical supplement records its formula and component weights alongside Table~S1. Differences below .010 are treated as indistinguishable; the substantive analysis emphasizes individual outcomes and tradeoffs.
-
-\section*{Data Availability Statement}
-
-The replication package includes simulator code, build instructions, normalized input data, deterministic seeds, scenario definitions, generated reports, manuscript figures, the source-audit file (\path{paper/source-audit.csv}), provenance manifests, and artifact hashes. Public repository identifiers are withheld in this anonymous review manuscript. For final publication, the package should be deposited in the Journal of Law and Courts Dataverse or another repository linked from the JLC Dataverse.
+The most stable ranking in the main experiment favors withholding interim relief. But a court that never grants a stay avoids every charge for a stay, including in a dispute where delaying relief might itself cause irreversible harm. To recommend such a rule would require measuring the harm of waiting as carefully as the cost of acting. The present comparisons instead locate the assumptions at which the simulated ranking would change.
 
 \section*{Funding Statement}
 
-No external funding is reported for this version of the manuscript.
+The draft reports no external funding. Author confirmation is pending.
 
 \section*{Competing Interests}
 
-Competing interests: The author(s) declare none.
+The draft reports no competing interests. Author confirmation is pending.
 
 \section*{AI Assistance Statement}
 
-The project used OpenAI ChatGPT Deep Research and OpenAI Codex from May through September 2026 to assist with research organization, source-synthesis review, data extraction and quality checks, code generation, drafting, formatting, local build verification, and preparation of human-review materials. These tools are accessible through OpenAI's ChatGPT and Codex interfaces. The replication package records tools and use periods, not a complete session-by-session model-version history. An independent AI methods review is disclosed separately from the still-pending human legal coding and methods assessment. The author(s) remain responsible for reviewing all AI-assisted outputs, verifying sources and project artifacts, and approving the manuscript, simulator, calibration choices, figures, references, and claims. No AI-generated visual content appears in the manuscript; figures are generated deterministically from project CSV outputs.
+OpenAI ChatGPT Deep Research and Codex assisted with research, source synthesis, data extraction, programming and drafting during May through September 2026. OpenAI Codex assisted with the December 3 exploration and the December 27--28 revision, including substantial manuscript drafting, public-source searches, simulation design, code, checks, figure preparation and interpretation. These tools are available through OpenAI's ChatGPT and Codex interfaces. The revision used a GPT-6 family system. A complete history of exact model versions is unavailable. The supplement describes the inputs, instructions and verification. The prior AI critique does not constitute independent human review. Author review of the work, rights and declarations remains pending.
+
+\section*{Data Availability Statement}
+
+The anonymous replication archive contains the code, normalized inputs, versions, seeds, audit records, exhibits and rebuild instructions. The claim table (\path{paper/source-audit.csv}) links the text to sources and the numerical ledger (\path{paper/emergency-estimates.csv}) reports units and uncertainty. Public filings are identified by locator and hash where available. Reviewer returns and restricted source files are excluded. The proposed archival destination is the Journal of Law and Courts Dataverse, subject to rights clearance and author approval.
 
 \ifnum\paperusescup=1
   \printbibliography
 \else
-  \bibliographystyle{apalike}
-  \bibliography{references}
+  \input{tables/review_references}
 \fi
-
 \end{document}

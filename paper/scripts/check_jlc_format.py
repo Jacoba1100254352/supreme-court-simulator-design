@@ -11,6 +11,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+import generate_figures
+import review_references
+
 
 ROOT = Path(__file__).resolve().parents[2]
 MAIN = ROOT / "paper" / "emergency-review-constitutional-court-design.tex"
@@ -28,7 +31,7 @@ REQUIRED_GENERATED = [
     ROOT / "paper" / "tables" / "v2_selected.tex",
     ROOT / "paper" / "tables" / "normative_scores.tex",
     ROOT / "paper" / "tables" / "emergency_walkthrough.tex",
-    ROOT / "paper" / "tables" / "non_mechanical_diagnostics.tex",
+    ROOT / "paper" / "tables" / "campaign_routing.tex",
     ROOT / "paper" / "tables" / "process_legitimacy_robustness.tex",
     ROOT / "paper" / "tables" / "mechanical_emergent.tex",
     ROOT / "paper" / "tables" / "pipeline_diagnostics.tex",
@@ -39,6 +42,12 @@ REQUIRED_GENERATED = [
     ROOT / "paper" / "tables" / "benchmark_readiness.tex",
     ROOT / "paper" / "tables" / "mechanism_summary.tex",
     ROOT / "paper" / "tables" / "model_weights.tex",
+    ROOT / "paper" / "figures" / "score_credits.tex",
+    *(ROOT / "paper" / "tables" / f"{key}.tex" for key in (
+        "sampled_prior_uncertainty", "pathway_validation", "metric_semantics", "certiorari_multi_term",
+        "procedure_levels", "primary_contrasts", "path_accounting", "other_outcomes", "review_references",
+        "version_replay", "case_contrasts", "score_channels", "feedback_outcomes", "seed_ranges", "penalty_roots",
+    )),
 ]
 
 TOOL_DIRS = [
@@ -235,8 +244,25 @@ def check_conflict_confidence_axis_labels() -> None:
         fail("conflict/confidence figure is missing the Random panels label")
     random_x = float(random_label.group(1))
     random_y = float(random_label.group(2))
-    if random_x < 94.0 or not 46.0 <= random_y <= 51.0:
-        fail(f"Random panels label should sit close to its marker in the right-middle callout area ({random_x:.1f},{random_y:.1f}mm)")
+    if not 67.0 <= random_x <= 77.0 or not 55.0 <= random_y <= 60.0:
+        fail(f"Random panels label is outside its callout area ({random_x:.1f},{random_y:.1f}mm)")
+
+    # Check actual marker coordinates against the campaign, not just the label margins.
+    points = re.findall(r"\\qbezier\(([\d.]+),([\d.]+)\)", source)
+    markers = re.findall(r"\\put\(([\d.]+),([\d.]+)\)\{\\color\{[^}]+\}\\rule\{([\d.]+)mm\}\{([\d.]+)mm\}", source)
+    designs = generate_figures.SELECTED_SCENARIOS
+    if len(points) != len(designs) or len(markers) != len(designs):
+        fail("the conflict plot needs one point and leader per selected design")
+    campaign = generate_figures.read_weighted_averages()
+    for (key, _), point, marker in zip(designs, points, markers, strict=True):
+        x, y = map(float, point)
+        left, bottom, width, height = map(float, marker)
+        expected_x = 24 + 86 * (campaign[key]["constitutionalConflict"] - .45) / .07
+        expected_y = 16 + 54 * (campaign[key]["processLegitimacyProxy"] - .30) / .32
+        if not (24 <= x <= 110 and 16 <= y <= 70) or max(
+                abs(x - expected_x), abs(y - expected_y), abs(left + width/2 - expected_x),
+                abs(bottom + height/2 - expected_y)) > .051:
+            fail(f"clipped or misplaced conflict/legitimacy point for {key}")
 
 
 def rendered_conflict_label_boxes() -> list[tuple[str, float, float, float, float]]:
@@ -292,8 +318,7 @@ def rendered_conflict_label_boxes() -> list[tuple[str, float, float, float, floa
         "reasons",
         "Auto",
         "merits",
-        "No",
-        "gap",
+        "Restraint",
         "Recusal",
         "enforce",
         "Random",
@@ -366,27 +391,20 @@ def main() -> None:
         ("AI assistance statement", "AI Assistance Statement"),
         ("author-date fallback", "\\usepackage[authoryear,round]{natbib}"),
         ("hidden hyperlink borders", "\\hypersetup{hidelinks}"),
-        ("claim-boundary section", "\\section{Claim Boundaries and Interpretation}"),
-        ("empirical claim boundary", "Empirical claims are limited"),
-        ("synthetic finding boundary", "Synthetic findings are outputs"),
-        ("speculative recommendation boundary", "Speculative design recommendations are conditional"),
-        ("theory section", "\\section{Theory and Design Space}"),
-        ("expectations section", "\\section{Expectations}"),
-        ("calibration guardrail table", "tables/calibration_guardrails"),
-        ("calibration classification table", "tables/calibration_classification"),
-        ("generated selected results table", "tables/v2_selected"),
-        ("emergency walkthrough table", "tables/emergency_walkthrough"),
-        ("non-mechanical diagnostics table", "tables/non_mechanical_diagnostics"),
-        ("process legitimacy robustness table", "tables/process_legitimacy_robustness"),
-        ("calibration quality table", "tables/calibration_quality"),
-        ("parameter justification table", "tables/parameter_justification"),
-        ("uncertainty band table", "tables/uncertainty_bands"),
-        ("sensitivity drivers table", "tables/sensitivity_drivers"),
-        ("benchmark readiness table", "tables/benchmark_readiness"),
-        ("mechanism summary table", "tables/mechanism_summary"),
-        ("non-mechanical diagnostics section", "Non-Mechanical Diagnostics"),
-        ("price of emergency regularity section", "The Price of Emergency Regularity"),
-        ("methods appendix", "\\section{Model Mechanics}"),
+        ("U.S. scope", "Emergency Relief at the U.S. Supreme Court"),
+        ("theory section", r"\section{Why the evidence permits competing expectations}"),
+        ("simulation section", r"\section{Design of the simulation}"),
+        ("observed scope", r"\section{What can an application history establish?}"),
+        ("simulation boundary", "No record represents the vote of an actual Justice."),
+        ("prediction boundary", "I therefore make no prediction claim."),
+        ("causal boundary", "cannot identify the effect of granting relief"),
+        ("procedural event table", "tables/procedure_levels"),
+        ("corrected primary table", "tables/primary_contrasts"),
+        ("fixed-history table", "tables/path_accounting"),
+        ("separate outcomes", "tables/other_outcomes"),
+        ("sensitivity figure", "figures/score_credits"),
+        ("numerical claim ledger", "paper/emergency-estimates.csv"),
+        ("offline author-date bibliography", "tables/review_references"),
         ("source audit", "paper/source-audit.csv"),
     ]
     for label, snippet in required_snippets:
@@ -396,32 +414,46 @@ def main() -> None:
     if require_cambridge_class and not has_cambridge_class():
         fail("official Cambridge cup-journal.cls is not available on this TeX installation")
 
-    if "Jacob Anderson" in source or "github.com/Jacoba" in source:
-        fail("anonymous manuscript contains identifying author or repository text")
-
+    article = source + "\n" + supplement
+    title = re.search(r"\\title\{([^\n]+)\}", source)
+    abstract = re.search(r"\\begin\{abstract\}\s*(.*?)\s*\\end\{abstract\}", source, re.S)
+    if not title or title.group(0) not in supplement or not abstract:
+        fail("article and supplement must share the study title and the article needs an abstract")
+    if title_page and (title.group(0) not in title_page or abstract.group(1) not in title_page):
+        fail("separate title page must use the current title and abstract")
+    if abstract.group(1) not in (ROOT / "paper/abstract-variants.md").read_text():
+        fail("the submission abstract differs from the article")
+    if (ROOT / "paper/tables/review_references.tex").read_text() != review_references.generate():
+        fail("offline bibliography is stale")
     for generated in REQUIRED_GENERATED:
         if not generated.exists():
             fail(f"missing generated manuscript fragment: {generated.relative_to(ROOT)}")
-
+        ref = generated.relative_to(ROOT / "paper").with_suffix("").as_posix()
+        if article.count(r"\input{" + ref + "}") != 1:
+            fail(f"each required fragment needs one placement: {ref}")
     data_index = source.find("Data Availability Statement")
-    bibliography_index = min(
-        index for index in (source.find("\\printbibliography"), source.find("\\bibliography{references}")) if index >= 0
-    )
+    bibliography_index = source.find(r"\printbibliography")
     if data_index < 0 or data_index > bibliography_index:
         fail("Data Availability Statement must appear before the reference list")
 
-    generated_source = "\n".join(path.read_text() for path in REQUIRED_GENERATED if path.exists())
-    combined_source = source + "\n" + supplement + "\n" + generated_source
-    figure_count = combined_source.count("\\begin{figure}")
-    description_count = combined_source.count("\\Description{")
-    table_count = combined_source.count("\\begin{table}")
-    if description_count < figure_count + table_count:
-        fail("each manuscript figure and table should include an accessibility description")
-
-    labels = re.findall(r"\\label\{(fig:[^}]+)\}", source)
-    for label in labels:
-        if f"\\ref{{{label}}}" not in source:
-            fail(f"figure label {label} is not cited in the manuscript text")
+    generated_source = "\n".join(path.read_text() for path in REQUIRED_GENERATED)
+    combined_source = article + "\n" + generated_source
+    if "Jacob Anderson" in combined_source or "github.com/Jacoba" in combined_source:
+        fail("anonymous manuscript or supplement contains identifying author or repository text")
+    exhibits = re.findall(r"\\begin\{(figure|table)\}(.*?)\\end\{\1\}", combined_source, re.S)
+    figure_count = sum(kind == "figure" for kind, _ in exhibits)
+    labels = set()
+    for kind, body in exhibits:
+        label = re.search(r"\\label\{((?:fig|tab):[^}]+)\}", body)
+        if not label or label[1] in labels or r"\ref{" + label[1] + "}" not in article:
+            fail(f"each {kind} needs a unique label and a text reference: {label[1] if label else 'missing'}")
+        labels.add(label[1])
+        if not re.search(r"\\Description\{[^}]+\}", body):
+            fail(f"missing text alternative for {label[1]}")
+        if kind == "figure" and ("ActualText=" not in body or "AI-assisted" not in body):
+            fail(f"missing figure replacement text or tool disclosure for {label[1]}")
+    if figure_count != 5 or len(exhibits) - figure_count != 30:
+        fail("expected one main and four additional figures, four main and 26 supplemental tables")
 
     check_domain_heatmap_layout()
     check_conflict_confidence_axis_labels()

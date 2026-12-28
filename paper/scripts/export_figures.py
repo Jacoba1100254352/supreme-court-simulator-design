@@ -29,29 +29,33 @@ FIGURES = [
     (
         "model_flow",
         "Simulation state-transition flowchart",
-        "Flowchart showing filed universe, access path, admission screen, screen-out, settlement, emergency route, merits route, decision, post-decision response, and output diagnostics.",
+        "Potential disputes are screened before review. An emergency procedure may provide relief or accelerate review. Decisions affect later cases. AI-assisted model diagram.",
     ),
     (
         "domain_claimant_success",
         "Domain-specific claimant-success delta heatmap",
-        "Heatmap comparing claimant-success changes from the current-like baseline by legal domain across selected court designs.",
+        "Signed changes in claimant credit relative to the current-like design by legal domain. The original index gives a stay alone full credit only on the shadow route. AI-assisted plot of simulation data.",
     ),
     (
         "conflict_confidence_tradeoff",
         "Process-legitimacy and constitutional-conflict tradeoff",
-        "Scatter plot of process legitimacy against the constitutional-conflict index for selected court designs.",
+        "The current-like design has conflict 0.511 and process legitimacy 0.345. The three emergency packages have less conflict and higher process legitimacy. AI-assisted plot of simulation data.",
     ),
     (
         "emergency_profile",
         "Emergency-review and process-legitimacy profile",
-        "Horizontal bar chart comparing emergency irregularity, emergency legitimacy risk, and process legitimacy.",
+        "For each package the bars show irregularity, risk and process legitimacy. All three emergency packages have lower irregularity than the comparator. AI-assisted plot of simulation data.",
     ),
 ]
 
 
 def wrapper(stem: str, title: str, description: str) -> str:
     return rf"""\documentclass[11pt]{{article}}
-\usepackage[margin=0.25in,paperwidth=7.6in,paperheight=5.6in]{{geometry}}
+\usepackage[margin=0.12in,paperwidth=6.85in,paperheight=4.75in]{{geometry}}
+\usepackage{{hyperref}}
+\hypersetup{{pdftitle={{{title}}},pdfsubject={{{description}}},pdfauthor={{}},pdflang={{en-US}}}}
+\IfFileExists{{accsupp.sty}}{{\usepackage{{accsupp}}}}{{%
+  \newcommand{{\BeginAccSupp}}[1]{{}}\newcommand{{\EndAccSupp}}[1]{{}}}}
 \usepackage{{xcolor}}
 \usepackage{{graphicx}}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
@@ -59,11 +63,11 @@ def wrapper(stem: str, title: str, description: str) -> str:
 \ifdefined\pdftrailerid\pdftrailerid{{}}\fi
 \pagestyle{{empty}}
 \begin{{document}}
-\noindent\textbf{{{title}}}\par
-\smallskip
-\noindent\input{{../figures/{stem}}}
-\par\smallskip
-\noindent\footnotesize Accessibility description: {description}
+\vspace*{{\fill}}
+\noindent\BeginAccSupp{{method=escape,ActualText={{{description}}}}}%
+\resizebox{{\linewidth}}{{!}}{{\input{{../figures/{stem}}}}}%
+\EndAccSupp{{}}\par
+\vspace*{{\fill}}
 \end{{document}}
 """
 
@@ -99,6 +103,9 @@ def main() -> None:
     if not latexmk:
         raise SystemExit("latexmk is required to export standalone figure PDFs")
 
+    (EXPORT_DIR / "descriptions.md").write_text("# Figure descriptions\n\n" + "\n\n".join(
+        f"## {title}\n\n[{stem}.pdf]({stem}.pdf)\n\n{description}" for stem, title, description in FIGURES
+    ) + "\n")
     for stem, title, description in FIGURES:
         tex_path = EXPORT_DIR / f"{stem}.tex"
         tex_path.write_text(wrapper(stem, title, description))
@@ -122,7 +129,7 @@ def main() -> None:
                     pdftoppm,
                     "-png",
                     "-r",
-                    "300",
+                    "600",
                     "-singlefile",
                     final_pdf.name,
                     stem,

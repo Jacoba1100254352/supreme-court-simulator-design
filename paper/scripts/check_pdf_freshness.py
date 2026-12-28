@@ -51,10 +51,8 @@ def main() -> None:
     check_document(PDF, INPUT_PATTERNS)
     check_document(ROOT / "paper/technical-supplement.pdf", [
         "paper/technical-supplement.tex",
-        "paper/tables/normative_scores.tex",
-        "paper/tables/pipeline_diagnostics.tex",
-        "paper/tables/mechanical_emergent.tex",
-        "paper/tables/model_weights.tex",
+        "paper/figures/*.tex",
+        "paper/tables/*.tex",
     ])
 
 

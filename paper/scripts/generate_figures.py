@@ -35,13 +35,16 @@ SELECTED_SCENARIOS = [
     ("term-limited-balanced", "18-year terms"),
     ("mandatory-written-emergency-reasoning", "Written reasons"),
     ("automatic-merits-follow-up", "Auto merits"),
-    ("emergency-restraint-court", "No merits gap"),
+    ("emergency-restraint-court", "Restraint"),
     ("strong-recusal-enforcement", "Recusal enforce."),
     ("randomized-merits-panels", "Random panels"),
     ("emergency-integrity-package", "Integrity pkg."),
 ]
 
 FIELDS = [
+    "emergencyOrderRate", "emergencyGrantRate", "shadowReliefRate", "meritsReviewRate",
+    "emergencyGrantConditionalRate", "emergencyGrantPerEmergencyStayDocket",
+    "meritsAccelerationPerEmergencyStayDocket",
     "admissionRate",
     "certiorariAdmissionRate",
     "courtRequestedResponseRate",
@@ -149,68 +152,12 @@ def read_weighted_averages() -> dict[str, dict[str, float]]:
             weight = float(row.get("caseWeight") or 1.0)
             weights[key] += weight
             for field in FIELDS:
-                if row.get(field):
-                    totals[key][field] += float(row[field]) * weight
-    averages = {
+                # V2 has an explicit schema. Zero is substantive, and a missing column is a build error.
+                totals[key][field] += float(row[field]) * weight
+    return {
         key: {field: totals[key][field] / weights[key] for field in FIELDS}
         for key in totals
     }
-    for values in averages.values():
-        values.setdefault("emergencyProcessIrregularity", values.get("shadowDocketAbuse", 0.0))
-        values.setdefault("processLegitimacyProxy", values.get("publicConfidence", 0.0))
-        if not values.get("emergencyProcessIrregularity"):
-            values["emergencyProcessIrregularity"] = values.get("shadowDocketAbuse", 0.0)
-        if not values.get("processLegitimacyProxy"):
-            values["processLegitimacyProxy"] = values.get("publicConfidence", 0.0)
-        if not values.get("rightsPriorityScore"):
-            values["rightsPriorityScore"] = sum([
-                values.get("rightsProtection", 0.0),
-                values.get("rightsDomainClaimantSuccess", 0.0),
-                values.get("structuralDomainClaimantSuccess", 0.0),
-                values.get("lowerCourtCompliance", 0.0),
-                1.0 - values.get("governmentNoncomplianceRate", 0.0),
-            ]) / 5.0
-        if not values.get("emergencyRestraintScore"):
-            values["emergencyRestraintScore"] = sum([
-                1.0 - values.get("emergencyProcessIrregularity", 0.0),
-                1.0 - values.get("emergencyLegitimacyRisk", 0.0),
-                1.0 - values.get("emergencyDownstreamEffect", 0.0),
-                1.0 - values.get("emergencyOpportunism", 0.0),
-                values.get("reasonedEmergencyOrderRate", 0.0),
-                values.get("meritsAccelerationRate", 0.0),
-            ]) / 6.0
-        if not values.get("democraticResponsivenessPriorityScore"):
-            values["democraticResponsivenessPriorityScore"] = sum([
-                values.get("democraticResponsiveness", 0.0),
-                values.get("processLegitimacyProxy", 0.0),
-                1.0 - values.get("governmentNoncomplianceRate", 0.0),
-                1.0 - values.get("constitutionalConflict", 0.0),
-            ]) / 4.0
-        if not values.get("legalStabilityPriorityScore"):
-            values["legalStabilityPriorityScore"] = sum([
-                values.get("legalStability", 0.0),
-                values.get("precedentDurability", 0.0),
-                values.get("lowerCourtCompliance", 0.0),
-                1.0 - values.get("constitutionalConflict", 0.0),
-            ]) / 4.0
-        if not values.get("lowConflictScore"):
-            values["lowConflictScore"] = sum([
-                1.0 - values.get("constitutionalConflict", 0.0),
-                1.0 - values.get("lowerCourtResistanceRisk", 0.0),
-                1.0 - values.get("governmentNoncomplianceRate", 0.0),
-                1.0 - values.get("emergencyDownstreamEffect", 0.0),
-                values.get("eliteAcceptance", 0.0),
-            ]) / 5.0
-        if not values.get("administrativeFeasibilityScore"):
-            values["administrativeFeasibilityScore"] = sum([
-                1.0 - values.get("administrativeCost", 0.0),
-                1.0 - values.get("recusalIncentivePressure", 0.0),
-                1.0 - values.get("emergencyOpportunism", 0.0),
-                values.get("enforcementCapacity", 0.0),
-            ]) / 4.0
-        if not values.get("emergencyRightsClaimantSuccess"):
-            values["emergencyRightsClaimantSuccess"] = values.get("rightsClaimantSuccess", 0.0)
-    return averages
 
 
 def write_model_flow() -> None:
@@ -220,7 +167,7 @@ def write_model_flow() -> None:
         "\\setlength{\\unitlength}{1mm}",
         "\\begin{picture}(128,82)",
         "\\scriptsize",
-        "\\put(3,62){\\framebox(22,9){Filed universe}}",
+        "\\put(3,62){\\framebox(22,9){Potential cases}}",
         "\\put(28,62){\\framebox(22,9){Access path}}",
         "\\put(53,62){\\framebox(24,9){Admission screen}}",
         "\\put(6,43){\\framebox(20,8){Screen out}}",
@@ -257,7 +204,7 @@ def write_model_flow() -> None:
         "\\put(102,18){\\vector(0,-1){4}}",
         "\\put(117.5,18){\\vector(0,-1){4}}",
         "\\tiny",
-        "\\put(6,74){\\makebox(0,0)[l]{Shared filed matters enter access, admission, emergency, merits, and implementation stages.}}",
+        "\\put(6,74){\\makebox(0,0)[l]{A rule may change relief, scheduling or both after the same admission draw.}}",
         "\\end{picture}",
         "\\endgroup",
         "",
@@ -267,18 +214,17 @@ def write_model_flow() -> None:
 
 def write_conflict_confidence_tradeoff(averages: dict[str, dict[str, float]]) -> None:
     left, bottom, width, height = 24.0, 16.0, 86.0, 54.0
-    x_min, x_max = 0.44, 0.48
-    y_min, y_max = 0.38, 0.68
+    x_min, x_max = 0.45, 0.52
+    y_min, y_max = 0.30, 0.62
     label_positions = {
-        "current-us-like": (105.0, 22.5, "c"),
-        "term-limited-balanced": (52.0, 43.5, "r"),
-        "mandatory-written-emergency-reasoning": (70.0, 30.0, "l"),
-        "automatic-merits-follow-up": (50.0, 59.5, "r"),
-        "emergency-restraint-court": (48.0, 70.5, "l"),
-        "strong-recusal-enforcement": (98.0, 38.8, "l"),
-        "randomized-merits-panels": (98.0, 48.8, "l"),
-        "emergency-integrity-package": (94.0, 58.8, "l"),
-        "public-interest-litigation-filter": (95.0, 53.5, "l"),
+        "current-us-like": (92.0, 29.5, "c"),
+        "term-limited-balanced": (46.0, 41.0, "r"),
+        "mandatory-written-emergency-reasoning": (68.0, 40.0, "l"),
+        "automatic-merits-follow-up": (45.0, 56.0, "r"),
+        "emergency-restraint-court": (70.0, 66.0, "l"),
+        "strong-recusal-enforcement": (70.0, 49.5, "l"),
+        "randomized-merits-panels": (70.0, 57.0, "l"),
+        "emergency-integrity-package": (45.0, 66.0, "r"),
     }
     lines = [
         "% Auto-generated by paper/scripts/generate_figures.py",
@@ -288,13 +234,13 @@ def write_conflict_confidence_tradeoff(averages: dict[str, dict[str, float]]) ->
         "\\begin{picture}(128,84)",
         "\\scriptsize",
     ]
-    for tick in (0.44, 0.45, 0.46, 0.47, 0.48):
+    for tick in (0.45, 0.46, 0.47, 0.48, 0.49, 0.50, 0.51, 0.52):
         x = left + ((tick - x_min) / (x_max - x_min)) * width
         lines.extend([
             f"\\put({fmt(x)},{fmt(bottom)}){{\\color{{black!15}}\\line(0,1){{{fmt(height)}}}}}",
             f"\\put({fmt(x)},{fmt(bottom - 3.2)}){{\\makebox(0,0){{{tick:.2f}}}}}",
         ])
-    for tick in (0.40, 0.46, 0.52, 0.58, 0.64, 0.68):
+    for tick in (0.30, 0.36, 0.42, 0.48, 0.54, 0.60):
         y = bottom + ((tick - y_min) / (y_max - y_min)) * height
         lines.extend([
             f"\\put({fmt(left)},{fmt(y)}){{\\color{{black!15}}\\line(1,0){{{fmt(width)}}}}}",
@@ -308,13 +254,15 @@ def write_conflict_confidence_tradeoff(averages: dict[str, dict[str, float]]) ->
         values = averages[key]
         x = left + ((values["constitutionalConflict"] - x_min) / (x_max - x_min)) * width
         y = bottom + ((values["publicConfidence"] - y_min) / (y_max - y_min)) * height
-        x = max(left, min(left + width, x))
-        y = max(bottom, min(bottom + height, y))
-        shade = 15 + round(clamp01(values["emergencyProcessIrregularity"] / 0.25) * 70)
-        color = "red" if key == "current-us-like" else f"black!{shade}"
-        marker = 3.1 if key == "current-us-like" else 2.5
+        if not (left <= x <= left + width and bottom <= y <= bottom + height):
+            raise ValueError(f"Conflict or legitimacy point outside axes for {key}. Recompute the limits.")
+        shade = 42 + round(clamp01(values["emergencyProcessIrregularity"] / 0.32) * 55)
+        color = "red!65!black" if key == "current-us-like" else f"black!{shade}"
+        marker = 2.4 if key == "current-us-like" else 1.8
+        if key in ("term-limited-balanced", "mandatory-written-emergency-reasoning"):
+            marker = 0.6  # Almost coincident reported means. Preserve the true coordinates.
         label_x, label_y, anchor = label_positions[key]
-        label_color = "red" if key == "current-us-like" else "black"
+        label_color = "red!65!black" if key == "current-us-like" else "black"
         if anchor == "r":
             leader_x = label_x + 2.2
         elif anchor == "l":
@@ -332,7 +280,7 @@ def write_conflict_confidence_tradeoff(averages: dict[str, dict[str, float]]) ->
         f"\\put({fmt(left + width / 2.0)},{fmt(3.8)}){{\\makebox(0,0){{Constitutional conflict (lower is better)}}}}",
         f"\\put(11.0,{fmt(bottom + height / 2.0)}){{\\rotatebox{{90}}{{\\makebox(0,0){{Process legitimacy (higher is better)}}}}}}",
         "\\tiny",
-        "\\put(45.0,77.0){\\makebox(0,0)[l]{Darker markers = more emergency irregularity; labels are point estimates.}}",
+        "\\put(45.0,77.0){\\makebox(0,0)[l]{Darker gray indicates greater irregularity. The current-like design is in red.}}",
         "\\end{picture}",
         "\\endgroup",
         "",
@@ -463,89 +411,80 @@ def write_domain_claimant_success(averages: dict[str, dict[str, float]]) -> None
     (FIGURE_DIR / "domain_claimant_success.tex").write_text("\n".join(lines))
 
 
-def write_selected_campaign_table(averages: dict[str, dict[str, float]]) -> None:
-    selected = [
-        ("current-us-like", "Stylized current U.S.-like court"),
-        ("mandatory-written-emergency-reasoning", "Mandatory written emergency reasoning"),
-        ("automatic-merits-follow-up", "Automatic merits follow-up"),
-        ("emergency-restraint-court", "No emergency relief without merits review"),
-        ("strong-recusal-enforcement", "Independent recusal enforcement with substitutes"),
-        ("judicial-electorate-selection", "Judicial electorate selection court"),
-        ("randomized-merits-panels", "Randomized merits panels with en banc correction"),
-        ("emergency-integrity-package", "Emergency integrity package"),
-        ("public-interest-litigation-filter", "Public-interest litigation filter"),
-    ]
-    fields = [
-        "rightsProtection",
-        "emergencyProcessIrregularity",
-        "emergencyDownstreamEffect",
-        "processLegitimacyProxy",
-        "lowerCourtCompliance",
-        "administrativeCost",
-    ]
-    tradeoffs = {
-        "current-us-like": "Higher claimant success but higher emergency irregularity",
-        "mandatory-written-emergency-reasoning": "Transparency gains with modest merits-work shift",
-        "automatic-merits-follow-up": "Regularizes emergency relief through merits routing",
-        "emergency-restraint-court": "Lowest emergency irregularity; watch claimant routes",
-        "strong-recusal-enforcement": "Reduces recusal pressure with substitution costs",
-        "judicial-electorate-selection": "Appointment insulation, not emergency reform",
-        "randomized-merits-panels": "Access/correction tradeoff through en banc review",
-        "emergency-integrity-package": "Broad emergency-process package with higher complexity",
-        "public-interest-litigation-filter": "Filters access while preserving public-law claims",
-    }
-    def movement_label(delta: float, lower_is_better: bool = False) -> str:
-        adjusted = -delta if lower_is_better else delta
-        if abs(adjusted) < 0.010:
-            return "none"
-        if adjusted >= 0.050:
-            return "large better"
-        if adjusted >= 0.010:
-            return "small better"
-        if adjusted <= -0.050:
-            return "large worse"
-        return "small worse"
+PACKAGE_COLUMNS = [
+    ("current-us-like", "Current"),
+    ("mandatory-written-emergency-reasoning", "Written"),
+    ("automatic-merits-follow-up", "Auto."),
+    ("emergency-restraint-court", "Restraint"),
+]
 
-    baseline = averages["current-us-like"]
+
+def campaign_table(name, label, caption, description, records, columns, fields, note):
+    """Keep one column per design and give each row its own denominator label."""
+    header = "Measure & " + " & ".join(tex_escape(short) for _, short in columns)
     lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Selected simulation diagnostics for the emergency-review argument}",
-        "\\label{tab:v2-selected}",
-        "\\Description{Table of selected simulation averages for rights protection, emergency irregularity, emergency downstream effect, process legitimacy, lower-court compliance, administrative cost, movement labels, and the main tradeoff for each design.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{2.5pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.45in}rrrrrr>{\\raggedright\\arraybackslash}p{0.70in}>{\\raggedright\\arraybackslash}p{0.70in}>{\\raggedright\\arraybackslash}p{2.05in}}",
-        "\\toprule",
-        "Scenario & Rights & Emerg. irregularity & Emerg. downstream & Process legit. & Lower ct. & Cost & Down. move & Cost move & Main tradeoff \\\\",
-        "\\midrule",
+        "% Generated by generate_figures.py",
+        r"\begin{table}[htbp]", r"\centering", r"\caption{" + caption + "}",
+        r"\label{tab:" + label + "}", r"\Description{" + description + "}",
+        r"\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.1}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l" + "r" * len(columns) + "@{}}",
+        r"\toprule", header + r" \\", r"\midrule",
     ]
-    for key, label in selected:
-        values = averages[key]
-        cells = " & ".join(fmt3(values[field]) for field in fields)
-        downstream_move = movement_label(
-            values["emergencyDownstreamEffect"] - baseline["emergencyDownstreamEffect"],
-            lower_is_better=True,
-        )
-        cost_move = movement_label(
-            values["administrativeCost"] - baseline["administrativeCost"],
-            lower_is_better=True,
-        )
-        lines.append(
-            f"{tex_escape(label)} & {cells} & {tex_escape(downstream_move)} & "
-            f"{tex_escape(cost_move)} & {tex_escape(tradeoffs[key])} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\par\\footnotesize Movement labels compare each design with the current-like baseline; no material movement means $|\\Delta|<.010$, small means $.010\\leq|\\Delta|<.050$, and large means $|\\Delta|\\geq.050$.",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "v2_selected.tex").write_text("\n".join(lines))
+    for field, title in fields:
+        values = [fmt3(float(records[key][field])) for key, _ in columns]
+        lines.append(tex_escape(title) + " & " + " & ".join(values) + r" \\")
+    lines.extend([r"\bottomrule", r"\end{tabular*}", r"\par\smallskip",
+                  r"\begin{minipage}{\linewidth}\footnotesize\raggedright " + note + r"\end{minipage}",
+                  r"\end{table}", ""])
+    (TABLE_DIR / (name + ".tex")).write_text("\n".join(lines))
+
+
+def write_selected_campaign_table(averages: dict[str, dict[str, float]]) -> None:
+    campaign_table(
+        "v2_selected", "v2-selected", "Selected outcomes in the broad campaign",
+        "Weighted levels for current-like and alternative packages. Measures include score components.",
+        averages, PACKAGE_COLUMNS + [("strong-recusal-enforcement", "Recusal"),
+                                     ("randomized-merits-panels", "Panels"),
+                                     ("emergency-integrity-package", "Integrity")],
+        [("rightsProtection", "Rights protection"), ("emergencyProcessIrregularity", "Irregularity"),
+         ("emergencyDownstreamEffect", "Disruption"), ("processLegitimacyProxy", "Process legitimacy"),
+         ("lowerCourtCompliance", "Lower-court response"), ("administrativeCost", "Administrative cost")],
+        "Weighted means of indices across 20 environments. Columns give whole designs in the historical "
+        "campaign. The scores share components. The paired experiment uses a separate set of streams.",
+    )
+
+
+def compact_table(name, caption, description, headers, rows, widths=(), note=""):
+    """Use wrapping columns for narrative comparisons. Never scale the font to fit long headings."""
+    if widths:
+        if len(widths) != len(headers) or sum(widths) > .95:
+            raise ValueError(name)
+        columns = "".join(r">{\raggedright\arraybackslash}p{" + str(w) + r"\linewidth}" for w in widths)
+    else:
+        columns = "l" + "r" * (len(headers) - 1)
+    lines = [
+        r"\begin{table}[htbp]", r"\centering", r"\caption{" + caption + "}",
+        r"\label{tab:" + name.replace("_", "-") + "}", r"\Description{" + description + "}",
+        r"\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.13}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}" + columns + "@{}}",
+        r"\toprule", " & ".join(headers) + r" \\", r"\midrule",
+    ]
+    for row in rows:
+        if len(row) != len(headers):
+            raise ValueError(name)
+        lines.append(" & ".join(tex_escape(x) for x in row) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular*}"]
+    if note:
+        lines += [r"\par\smallskip\begin{minipage}{\linewidth}\footnotesize\raggedright "
+                  + note + r"\end{minipage}"]
+    (TABLE_DIR / (name + ".tex")).write_text("\n".join(lines + [r"\end{table}", ""]))
+
+
+SHORT_NAMES = dict(SELECTED_SCENARIOS) | {
+    "constitutional-remand": "Remand", "supermajority-review": "60 percent",
+    "public-interest-litigation-filter": "Interest filter", "judicial-electorate-selection": "Electorate",
+    "remand-override-window-package": "Remand and override",
+}
 
 
 def write_normative_scores_table(averages: dict[str, dict[str, float]]) -> None:
@@ -554,7 +493,7 @@ def write_normative_scores_table(averages: dict[str, dict[str, float]]) -> None:
         ("term-limited-balanced", "18-year terms"),
         ("mandatory-written-emergency-reasoning", "Written reasons"),
         ("automatic-merits-follow-up", "Auto merits"),
-        ("emergency-restraint-court", "No merits gap"),
+        ("emergency-restraint-court", "Restraint"),
         ("strong-recusal-enforcement", "Recusal enforce."),
         ("judicial-electorate-selection", "Judicial electorate"),
         ("randomized-merits-panels", "Random panels"),
@@ -570,217 +509,78 @@ def write_normative_scores_table(averages: dict[str, dict[str, float]]) -> None:
         ("lowConflictScore", "Low conflict"),
         ("administrativeFeasibilityScore", "Admin feasibility"),
     ]
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[p]",
-        "\\centering",
-        "\\caption{Multi-objective reading aids under different normative priorities}",
-        "\\label{tab:normative-scores}",
-        "\\Description{Table reporting alternative synthetic score families for rights priority, emergency restraint, democratic responsiveness, legal stability, low conflict, and administrative feasibility.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.45in}rrrrrr}",
-        "\\toprule",
-        "Scenario & Rights priority & Emergency restraint & Democratic response & Legal stability & Low conflict & Admin feasibility \\\\",
-        "\\midrule",
-    ]
-    for key, label in selected:
-        values = averages[key]
-        cells = " & ".join(fmt3(values[field]) for field, _label in fields)
-        lines.append(f"{tex_escape(label)} & {cells} \\\\")
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "normative_scores.tex").write_text("\n".join(lines))
+    compact_table(
+        "normative_scores", "How priorities change the scores of selected packages",
+        "The current-like court has a lower restraint score than the three emergency packages.",
+        ["Design", "Rights", "Restraint", "Democracy", "Stability", "Low conflict", "Feasibility"],
+        [[label, *[fmt3(averages[key][field]) for field, _ in fields]] for key, label in selected],
+    )
 
 
 def write_emergency_walkthrough_table() -> None:
-    selected = [
-        ("current-us-like", "Current-like"),
-        ("mandatory-written-emergency-reasoning", "Written reasons"),
-        ("automatic-merits-follow-up", "Auto merits follow-up"),
-        ("emergency-restraint-court", "No emergency merits gap"),
-    ]
-    rows: dict[str, dict[str, str]] = {}
     with CAMPAIGN_CSV.open(newline="") as handle:
-        for row in csv.DictReader(handle):
-            if row["caseKey"] == "emergency-application-flood":
-                rows[row["scenarioKey"]] = row
-    fields = [
-        ("emergencyOrderRate", "Emerg. orders"),
-        ("reasonedEmergencyOrderRate", "Reasoned orders"),
-        ("meritsAccelerationRate", "Merits accel."),
-        ("emergencyProcessIrregularity", "Irregularity"),
-        ("emergencyDownstreamEffect", "Downstream"),
-        ("rightsClaimantSuccess", "Rights claimants"),
-        ("emergencyRightsClaimantSuccess", "Emergency-rights claimants"),
-        ("lowerCourtCompliance", "Lower ct."),
-        ("administrativeCost", "Admin cost"),
-        ("processLegitimacyProxy", "Process legit."),
-    ]
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Emergency-application-flood walkthrough under a shared assumption case}",
-        "\\label{tab:emergency-walkthrough}",
-        "\\Description{Table comparing current-like, written-reasons, automatic merits follow-up, and no-emergency-merits-gap designs under the emergency-application-flood assumption case, including emergency orders, reasoned orders, merits acceleration, emergency irregularity, downstream effects, rights-claimant success, emergency-rights claimant success, lower-court compliance, administrative cost, and process legitimacy.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.42in}rrrrrrrrrr}",
-        "\\toprule",
-        "Design & Emerg. orders & Reasoned orders & Merits accel. & Irregularity & Downstream & Rights claimants & Emerg.-rights & Lower ct. & Cost & Process legit. \\\\",
-        "\\midrule",
-    ]
-    for key, label in selected:
-        row = rows[key]
-        if "emergencyProcessIrregularity" not in row or not row["emergencyProcessIrregularity"]:
-            row["emergencyProcessIrregularity"] = row["shadowDocketAbuse"]
-        if "processLegitimacyProxy" not in row or not row["processLegitimacyProxy"]:
-            row["processLegitimacyProxy"] = row["publicConfidence"]
-        if "emergencyRightsClaimantSuccess" not in row or not row["emergencyRightsClaimantSuccess"]:
-            row["emergencyRightsClaimantSuccess"] = row["rightsClaimantSuccess"]
-        cells = " & ".join(f"{float(row[field]):.3f}" for field, _label in fields)
-        lines.append(f"{tex_escape(label)} & {cells} \\\\")
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "emergency_walkthrough.tex").write_text("\n".join(lines))
+        rows = {r["scenarioKey"]: r for r in csv.DictReader(handle)
+                if r["caseKey"] == "emergency-application-flood"}
+    campaign_table(
+        "emergency_walkthrough", "emergency-walkthrough", "Application surge in the broad campaign",
+        "The restraint package accelerates every triggered matter and awards no stays.",
+        rows, PACKAGE_COLUMNS,
+        [("emergencyOrderRate", "Procedure triggered"), ("emergencyGrantRate", "Interim relief"),
+         ("meritsAccelerationRate", "Acceleration"), ("reasonedEmergencyOrderRate", "Reasoned procedure"),
+         ("meritsReviewRate", "Merits flag"), ("emergencyProcessIrregularity", "Irregularity"),
+         ("emergencyDownstreamEffect", "Disruption"), ("rightsClaimantSuccess", "Claimant credit"),
+         ("lowerCourtCompliance", "Lower-court response"), ("administrativeCost", "Administrative cost")],
+        "The first five rows give fractions of all 5,120 generated matters per design. The remaining rows "
+        "give mean index values in the same environment. These are package levels at original credits.",
+    )
 
 
 def write_mechanical_emergent_table() -> None:
     rows = [
-        (
-            "Written emergency reasons reduce emergency irregularity",
-            "Partly coded",
-            "Downstream disruption, compliance, and rights outputs",
-            "Read with downstream disruption, compliance, and rights outputs",
-        ),
-        (
-            "Automatic merits follow-up reduces merits-displacing emergency relief",
-            "Partly coded",
-            "Workload, lower-court compliance, and process-legitimacy changes",
-            "Read with emergency walkthrough and mechanism table",
-        ),
-        (
-            "No emergency relief without merits review produces the lowest irregularity",
-            "Strongly coded",
-            "Tradeoff is whether rights claimant success, settlement, or downstream compliance worsens",
-            "Treat as design implication plus tradeoff test",
-        ),
-        (
-            "Judicial-electorate selection affects appointment-pressure diagnostics more than emergency outputs",
-            "Independent of emergency metric",
-            "Emergent if legitimacy/alignment changes without comparable emergency movement",
-            "Read as selection-design contrast",
-        ),
-        (
-            "Randomized panels or remand rules have mixed profiles",
-            "Weakly coded",
-            "Emergent through access, correction, compliance, and administrative-cost channels",
-            "Read through access, correction, and implementation channels",
-        ),
+        ("Interim relief", "A stay changes interim status. Scheduling alone never sets the grant flag.",
+         "Count each event and their overlap before interpreting a grant rate."),
+        ("Irregularity", "The route, reasons and acceleration directly change this index.",
+         "Its reduction can follow from the definition of a rule."),
+        ("Disruption", "The original score charges the shadow route, stays and reversal. It rewards reasons, "
+         "speed, automatic status and most later events.", "Compare fixed histories and behavioral runs. "
+         "Zeroing the three procedural credits retains the other terms."),
+        ("Claimant credit", "The original index treats only shadow stays as independently sufficient for "
+         "full protection.", "Test equal stay credit on the same events and retain the claimant denominator."),
+        ("Noncompliance", "A separate draw depends on conflict. Conflict depends on disruption.",
+         "The draw can change with score weights even when the immediate remedy does not."),
+        ("Cost", "Workload and design-specific resource assumptions both enter cost.",
+         "Compare writing alone, a rule substitution and the entire package."),
     ]
     lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Interpretive rules for index and downstream effects}",
-        "\\label{tab:mechanical-emergent}",
-        "\\Description{Table distinguishing index movement that follows directly from coding from downstream effects that depend on simulated tradeoffs.}",
-        "\\footnotesize",
-        "\\setlength{\\tabcolsep}{4pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.7in}>{\\raggedright\\arraybackslash}p{1.0in}>{\\raggedright\\arraybackslash}p{2.25in}>{\\raggedright\\arraybackslash}p{2.1in}}",
-        "\\toprule",
-        "Claim & Coding relationship & Downstream check & Manuscript use \\\\",
-        "\\midrule",
+        r"\begin{table}[htbp]", r"\centering", r"\caption{What a change in each outcome can establish}",
+        r"\label{tab:mechanical-emergent}",
+        r"\Description{The scoring rules and the feedback equations link the six outcomes.}",
+        r"\small\renewcommand{\arraystretch}{1.22}",
+        r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.19\linewidth}"
+        r">{\raggedright\arraybackslash}p{.38\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}@{}}",
+        r"\toprule", r"Outcome & Model definition & Interpretation \\", r"\midrule",
+        *[" & ".join(tex_escape(cell) for cell in row) + r" \\" for row in rows],
+        r"\bottomrule", r"\end{tabular}", r"\end{table}", "",
     ]
-    for claim, mechanical, diagnostic, use in rows:
-        lines.append(
-            f"{tex_escape(claim)} & {tex_escape(mechanical)} & {tex_escape(diagnostic)} & {tex_escape(use)} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
     (TABLE_DIR / "mechanical_emergent.tex").write_text("\n".join(lines))
 
 
-def write_non_mechanical_diagnostics_table(averages: dict[str, dict[str, float]]) -> None:
-    selected = [
-        ("current-us-like", "Current-like"),
-        ("mandatory-written-emergency-reasoning", "Written reasons"),
-        ("automatic-merits-follow-up", "Auto merits"),
-        ("emergency-restraint-court", "No merits gap"),
-        ("emergency-integrity-package", "Integrity package"),
-    ]
-
-    def downstream_only(values: dict[str, float]) -> float:
-        return sum([
-            1.0 - values["emergencyDownstreamEffect"],
-            values["rightsClaimantSuccess"],
-            values["lowerCourtCompliance"],
-            1.0 - values["governmentNoncomplianceRate"],
-            1.0 - values["administrativeCost"],
-        ]) / 5.0
-
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Non-mechanical downstream diagnostics for emergency-review reforms}",
-        "\\label{tab:non-mechanical-diagnostics}",
-        "\\Description{Table comparing reported emergency irregularity with formula ablations and downstream-only diagnostics for selected emergency-review designs.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.35in}rrrrrrrr}",
-        "\\toprule",
-        "Scenario & Reported irregularity & No reasons credit & No accel. credit & Downstream & Rights claimants & Lower ct. & Gov. noncomp. & Downstream-only \\\\",
-        "\\midrule",
-    ]
-    for key, label in selected:
-        values = averages[key]
-        no_reasons_credit = clamp01(
-            values["emergencyProcessIrregularity"] + 0.08 * values["reasonedEmergencyOrderRate"]
-        )
-        no_acceleration_credit = clamp01(
-            values["emergencyProcessIrregularity"] + 0.07 * values["meritsAccelerationRate"]
-        )
-        lines.append(
-            f"{tex_escape(label)} & "
-            f"{fmt3(values['emergencyProcessIrregularity'])} & "
-            f"{fmt3(no_reasons_credit)} & "
-            f"{fmt3(no_acceleration_credit)} & "
-            f"{fmt3(values['emergencyDownstreamEffect'])} & "
-            f"{fmt3(values['rightsClaimantSuccess'])} & "
-            f"{fmt3(values['lowerCourtCompliance'])} & "
-            f"{fmt3(values['governmentNoncomplianceRate'])} & "
-            f"{fmt3(downstream_only(values))} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\par\\footnotesize The two ablation columns recalculate the irregularity index with the direct reason-giving or merits-acceleration credit removed from the reported aggregate; the downstream-only score excludes emergency irregularity and process legitimacy.",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "non_mechanical_diagnostics.tex").write_text("\n".join(lines))
+def write_campaign_routing_table(averages: dict[str, dict[str, float]]) -> None:
+    campaign_table(
+        "campaign_routing", "campaign-routing", "Relief and scheduling across 20 environments",
+        "Relief and acceleration have separate denominators in the lower rows. The restraint design grants no stays.",
+        averages, PACKAGE_COLUMNS,
+        [("emergencyOrderRate", "Procedure per matter"), ("emergencyGrantRate", "Relief per matter"),
+         ("shadowReliefRate", "Shadow relief per matter"), ("meritsAccelerationRate", "Acceleration per matter"),
+         ("reasonedEmergencyOrderRate", "Reasoned procedure per matter"),
+         ("meritsReviewRate", "Merits flag per matter"),
+         ("emergencyGrantConditionalRate", "Relief per triggered procedure"),
+         ("emergencyGrantPerEmergencyStayDocket", "Relief per stay-docket matter"),
+         ("meritsAccelerationPerEmergencyStayDocket", "Acceleration per stay-docket matter")],
+        "Each cell averages the reported within-environment rates using the original campaign weights. "
+        "The last two rows restrict both counts to the generated stay docket. It differs from the explicit "
+        "request population in the paired study.",
+    )
 
 
 def write_process_legitimacy_robustness_table(averages: dict[str, dict[str, float]]) -> None:
@@ -788,125 +588,46 @@ def write_process_legitimacy_robustness_table(averages: dict[str, dict[str, floa
         ("current-us-like", "Current-like"),
         ("mandatory-written-emergency-reasoning", "Written reasons"),
         ("automatic-merits-follow-up", "Auto merits"),
-        ("emergency-restraint-court", "No merits gap"),
+        ("emergency-restraint-court", "Restraint"),
         ("strong-recusal-enforcement", "Recusal enforce."),
         ("emergency-integrity-package", "Integrity package"),
     ]
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Process-legitimacy penalty ablations}",
-        "\\label{tab:process-legitimacy-robustness}",
-        "\\Description{Table recalculating the process-legitimacy index after removing selected emergency irregularity, emergency risk, and partisan-alignment penalty channels, with visible-procedure and implementation-only comparison indices.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.35in}rrrrrr}",
-        "\\toprule",
-        "Scenario & Reported & No irregularity penalty & Half irregularity penalty & No emergency-risk penalty & No partisan penalty & Implementation-only \\\\",
-        "\\midrule",
-    ]
+    rows = []
     for key, label in selected:
-        values = averages[key]
-        reported = values["processLegitimacyProxy"]
-        no_irregularity = clamp01(reported + 0.24 * values["emergencyProcessIrregularity"])
-        half_irregularity = clamp01(reported + 0.12 * values["emergencyProcessIrregularity"])
-        no_emergency_risk = clamp01(reported + 0.18 * values["emergencyLegitimacyRisk"])
-        no_partisan = clamp01(reported + 0.32 * values["partisanAlignment"])
-        implementation_only = sum([
-            values["lowerCourtCompliance"],
-            values["eliteAcceptance"],
-            1.0 - values["governmentNoncomplianceRate"],
-            1.0 - values["constitutionalConflict"],
-            1.0 - values["administrativeCost"],
-        ]) / 5.0
-        lines.append(
-            f"{tex_escape(label)} & "
-            f"{fmt3(reported)} & "
-            f"{fmt3(no_irregularity)} & "
-            f"{fmt3(half_irregularity)} & "
-            f"{fmt3(no_emergency_risk)} & "
-            f"{fmt3(no_partisan)} & "
-            f"{fmt3(implementation_only)} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\par\\footnotesize Recalculations are aggregate penalty ablations, not new case-level reruns. They test whether the visual process-legitimacy pattern depends mainly on the directly coded emergency and partisan penalty channels.",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "process_legitimacy_robustness.tex").write_text("\n".join(lines))
+        v = averages[key]
+        reported = v["processLegitimacyProxy"]
+        alternative = (v["lowerCourtCompliance"] + v["eliteAcceptance"] + 3.0 -
+                       v["governmentNoncomplianceRate"] - v["constitutionalConflict"] - v["administrativeCost"]) / 5
+        adjustments = [reported + c * v[k] for c, k in (
+            (.24, "emergencyProcessIrregularity"), (.12, "emergencyProcessIrregularity"),
+            (.18, "emergencyLegitimacyRisk"), (.32, "partisanAlignment"))]
+        rows.append([label, fmt3(reported), *[fmt3(clamp01(x)) for x in adjustments], fmt3(alternative)])
+    compact_table(
+        "process_legitimacy_robustness", "Aggregate adjustments to process legitimacy",
+        "Each middle column restores a different penalty to the aggregate score.",
+        ["Design", "Original", "Irregularity", "Half", "Risk", "Alignment", "Alternative"], rows,
+        note="The alternative averages response, acceptance, compliance, low conflict and low cost.",
+    )
 
 
 def write_litigation_pipeline_table(averages: dict[str, dict[str, float]]) -> None:
-    selected = [
-        ("current-us-like", "Current-like"),
-        ("term-limited-balanced", "18-year terms"),
-        ("mandatory-written-emergency-reasoning", "Written emergency reasons"),
-        ("automatic-merits-follow-up", "Automatic merits follow-up"),
-        ("emergency-restraint-court", "No emergency merits gap"),
-        ("strong-recusal-enforcement", "Strong recusal enforcement"),
-        ("judicial-electorate-selection", "Judicial electorate selection"),
-        ("randomized-merits-panels", "Random merits panels"),
-        ("emergency-integrity-package", "Emergency integrity package"),
-        ("jurisdiction-stripping-constraints", "Jurisdiction-stripping constraints"),
-        ("legislative-override-window", "Legislative override window"),
-        ("constitutional-remand", "Constitutional remand"),
-        ("public-interest-litigation-filter", "Public-interest filter"),
-        ("remand-override-window-package", "Remand + override window"),
-        ("panel-jurisdiction-safeguards", "Panel + jurisdiction safeguards"),
-    ]
-    fields = [
-        "certiorariAdmissionRate",
-        "courtRequestedResponseRate",
-        "cvsgRequestRate",
-        "barCapital",
-        "claimStrength",
-        "vehicleQuality",
-        "genuineLowerCourtSplitRate",
-        "lowerCourtSplitDepth",
-        "lowerCourtResistanceRisk",
-        "forumShoppingPressure",
-        "settledBeforeReviewRate",
-        "strategicPlaintiffSelection",
-        "repeatPlayerAdvantage",
-        "enforcementCapacity",
-        "emergencyOpportunism",
-        "recusalIncentivePressure",
-        "governmentNoncomplianceRate",
-        "emergencyDownstreamEffect",
-        "precedentDurability",
-    ]
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Litigation-pipeline and downstream-enforcement diagnostics}",
-        "\\label{tab:pipeline-diagnostics}",
-        "\\Description{Table reporting certiorari admission, court-requested response, CVSG request, bar capital, claim strength, vehicle quality, genuine split rate, lower-court split depth, lower-court resistance, forum shopping, settlement, strategic plaintiff selection, repeat-player advantage, enforcement capacity, emergency opportunism, recusal incentive pressure, government noncompliance, emergency downstream effect, and precedent durability for selected designs.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{2pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.38in}rrrrrrrrrrrrrrrrrrr}",
-        "\\toprule",
-        "Scenario & Cert admit & CFR & CVSG & Bar & Claim & Vehicle & Genuine split & Split & Resistance & Forum & Settlement & Plaintiff sel. & Repeat player & Enforcement & Emerg. opp. & Recusal press. & Gov. noncomp. & Emerg. down. & Prec. dur. \\\\",
-        "\\midrule",
-    ]
-    for key, label in selected:
-        values = averages[key]
-        cells = " & ".join(fmt3(values[field]) for field in fields)
-        lines.append(f"{tex_escape(label)} & {cells} \\\\")
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "pipeline_diagnostics.tex").write_text("\n".join(lines))
+    campaign_table(
+        "pipeline_diagnostics", "pipeline-diagnostics", "Generated disputes, screening and subsequent responses",
+        "Case attributes are common across campaign packages. The lower rows reflect design-specific outcomes.",
+        averages, PACKAGE_COLUMNS + [("strong-recusal-enforcement", "Recusal"), ("randomized-merits-panels", "Panels")],
+        [("certiorariAdmissionRate", "Certiorari admission"),
+         ("courtRequestedResponseRate", "Court requests response"), ("cvsgRequestRate", "Court invites SG views"),
+         ("barCapital", "Counsel resources"), ("claimStrength", "Claim strength"), ("vehicleQuality", "Vehicle quality"),
+         ("genuineLowerCourtSplitRate", "Genuine lower-court split"), ("lowerCourtSplitDepth", "Split depth"),
+         ("lowerCourtResistanceRisk", "Resistance risk"), ("forumShoppingPressure", "Forum shopping"),
+         ("settledBeforeReviewRate", "Pre-review settlement"), ("strategicPlaintiffSelection", "Plaintiff selection"),
+         ("repeatPlayerAdvantage", "Repeat-player advantage"), ("enforcementCapacity", "Enforcement capacity"),
+         ("emergencyOpportunism", "Emergency opportunism"), ("recusalIncentivePressure", "Recusal pressure"),
+         ("governmentNoncomplianceRate", "Government noncompliance"),
+         ("emergencyDownstreamEffect", "Disruption"), ("precedentDurability", "Precedent durability")],
+        "Weighted campaign means. The certiorari row uses the simulated certiorari path. "
+        "An invitation for the views of the Solicitor General (SG) conveys no recommendation.",
+    )
 
 
 def read_calibration_rows() -> list[dict[str, str]]:
@@ -920,69 +641,27 @@ def write_calibration_guardrails() -> None:
         ("current-paid-cfr-stage", "Paid CFR stage"),
         ("current-ifp-cfr-stage", "IFP CFR stage"),
         ("current-invalidation", "Invalidation"),
-        ("current-emergency-applications", "Emergency filings"),
+        ("current-emergency-applications", "Stay-docket share"),
         ("current-shadow-abuse", "Emerg. irregularity"),
         ("commission-partisan-alignment", "Partisan alignment"),
-        ("emergency-restraint-shadow", "Emergency restraint"),
+        ("emergency-restraint-shadow", "Irregularity"),
     ]
     rows_by_key = {row["targetKey"]: row for row in read_calibration_rows()}
-    source_labels = {
-        "deep-research-intake-synthesis": "source register",
-        "scdb-modern-2025-01": "SCDB",
-        "shadow-docket-v2-0": "shadow database",
-        "black-epstein-recusal": "recusal data",
-        "supreme-court-simulator-calibration-targets": "research tables",
-        "scotus-certiorari-docketed-cohort-ot2023": "official dockets",
-        "scotus-certiorari-docketed-cohort-ot2024": "official dockets",
-    }
-
-    def source_basis(row: dict[str, str]) -> str:
-        source_parts = [
-            source_labels.get(key, key)
-            for key in row["sourceKey"].split(";")
-            if key
-        ]
-        source = " + ".join(dict.fromkeys(source_parts))
-        basis = "model fallback" if row["rangeBasis"] == "fallback" else "source range"
-        return f"{source}; {basis}"
-
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Selected calibration guardrails}",
-        "\\label{tab:calibration-guardrails}",
-        "\\Description{Table showing selected calibration guardrails, their intended use, simulated observations, source-informed ranges, source bases, and status.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{0.92in}>{\\raggedright\\arraybackslash}p{0.64in}>{\\raggedright\\arraybackslash}p{0.70in}>{\\raggedright\\arraybackslash}p{0.74in}rr>{\\raggedright\\arraybackslash}p{0.80in}r}",
-        "\\toprule",
-        "Guardrail & Scenario & Use & Evidence & Observed & Range & Source basis & Status \\\\",
-        "\\midrule",
-    ]
+    rows = []
     for key, label in selected:
-        row = rows_by_key[key]
-        scenario = {
-            "current-us-like": "Current-like",
-            "emergency-restraint-court": "No-gap",
-            "nonpartisan-commission": "Commission",
-            "legislative-override": "Override",
-        }.get(row["scenarioKey"], row["scenario"])
-        lines.append(
-            f"{tex_escape(label)} & {tex_escape(scenario)} & "
-            f"{tex_escape(row['guardrailClass'].replace('_', ' '))} & "
-            f"{tex_escape(row.get('sourceTier', 'unknown').replace('_', ' '))} & "
-            f"{float(row['observed']):.3f} & "
-            f"{float(row['min']):.3f}--{float(row['max']):.3f} & "
-            f"{tex_escape(source_basis(row))} & {'within' if row['pass'] == 'true' else 'review'} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "calibration_guardrails.tex").write_text("\n".join(lines))
+        r = rows_by_key[key]
+        design = {"current-us-like": "Current", "emergency-restraint-court": "Restraint",
+                  "nonpartisan-commission": "Commission"}[r["scenarioKey"]]
+        basis = "Internal" if r["rangeBasis"] == "fallback" else "Source range"
+        rows.append([label, design, r["observed"], r["min"], r["max"], basis,
+                     "Within" if r["pass"] == "true" else "Review"])
+    compact_table(
+        "calibration_guardrails", "Selected ranges in the calibration report",
+        "The emergency and commission checks have internal bounds without matching source observations.",
+        ["Measure", "Design", "Simulated", "Lower", "Upper", "Basis", "Check"], rows,
+        note="CFR denotes a call for a response. IFP denotes an in forma pauperis petition. "
+        "Source ranges can include a model tolerance.",
+    )
 
 
 def write_calibration_classification_table() -> None:
@@ -1007,10 +686,10 @@ def write_calibration_classification_table() -> None:
     ]
     interpretations = {
         "strict validation": "closest to source-denominator checks",
-        "loose calibration": "plausibility range, not point validation",
-        "proxy sanity": "related proxy, not same empirical construct",
-        "mechanism sanity": "checks expected mechanism direction",
-        "model prior": "documents coding prior or design context",
+        "loose calibration": "broad plausibility range",
+        "proxy sanity check": "indirect comparison",
+        "mechanism sanity check": "internal range only",
+        "model prior check": "documents a coding prior",
     }
     for guardrail_class, values in sorted(counts.items()):
         lines.append(
@@ -1039,72 +718,32 @@ def write_calibration_quality_table() -> None:
     ]
     rows_by_key = {row["targetKey"]: row for row in read_calibration_rows()}
 
-    def denominator_quality(row: dict[str, str]) -> str:
-        guardrail = row["guardrailClass"]
-        if guardrail == "strict_validation":
-            return "near source denominator"
-        if guardrail == "loose_calibration":
-            return "broad source range"
-        if guardrail == "proxy_sanity_check":
-            return "proxy only"
-        if guardrail == "mechanism_sanity_check":
-            return "mechanism proxy"
-        return "design prior"
-
-    def failure_rule(row: dict[str, str]) -> str:
-        guardrail = row["guardrailClass"]
-        if guardrail == "strict_validation":
-            return "outside source range"
-        if guardrail == "loose_calibration":
-            return "outside broad range"
-        if guardrail == "mechanism_sanity_check":
-            return "wrong direction"
-        if guardrail == "proxy_sanity_check":
-            return "proxy warning"
-        return "coding review"
-
+    labels = ["Rights share", "Administrative law", "Merits transfer", "Invalidation", "Stay-docket share",
+              "Open irregularity", "Recusal", "Restraint irregularity"]
     lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Calibration-quality audit for selected plausibility checks}",
-        "\\label{tab:calibration-quality}",
-        "\\Description{Table reporting simulated value, source median, source range width, distance from median, denominator quality, calibration use, and failure rule for selected plausibility checks.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.25in}rrrrr>{\\raggedright\\arraybackslash}p{1.15in}>{\\raggedright\\arraybackslash}p{1.00in}>{\\raggedright\\arraybackslash}p{1.05in}}",
-        "\\toprule",
-        "Check & Sim. value & Source median & Full range & Range width & Distance & Denominator quality & Use & Failure rule \\\\",
-        "\\midrule",
+        r"\begin{table}[htbp]", r"\centering", r"\caption{Source support for selected range checks}",
+        r"\label{tab:calibration-quality}",
+        r"\Description{Rows with no observations have no empirical median or distance.}",
+        r"\footnotesize\setlength{\tabcolsep}{3pt}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}",
+        r"\toprule", r"Check & Simulated & Lower & Upper & Source rows & Median & Distance \\",
+        r"\midrule",
     ]
-    for key in selected:
+    for key, label in zip(selected, labels, strict=True):
         row = rows_by_key[key]
         observed = float(row["observed"])
-        source_median = float(row["sourceMedian"] or 0.0)
-        range_min = float(row["min"])
-        range_max = float(row["max"])
-        range_width = range_max - range_min
-        distance = abs(observed - source_median) if row.get("sourceMedian") else 0.0
-        lines.append(
-            f"{tex_escape(row['target'])} & "
-            f"{observed:.3f} & "
-            f"{source_median:.3f} & "
-            f"{range_min:.3f}--{range_max:.3f} & "
-            f"{range_width:.3f} & "
-            f"{distance:.3f} & "
-            f"{tex_escape(denominator_quality(row))} & "
-            f"{tex_escape(row['guardrailClass'].replace('_', ' '))} & "
-            f"{tex_escape(failure_rule(row))} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\par\\footnotesize Wide ranges and proxy rows are reported as calibration weaknesses, not as stronger evidence merely because the simulated value falls inside the interval.",
-        "\\end{table}",
-        "",
-    ])
+        n = int(row["sourceObservations"])
+        if bool(row["sourceMedian"]) != bool(n):
+            raise ValueError("Median without observations or missing source median for " + key)
+        median = row["sourceMedian"] if n else ""
+        distance = fmt3(abs(observed - float(median))) if n else ""
+        lines.append(" & ".join([label, fmt3(observed), row["min"], row["max"], str(n),
+                                 median, distance]) + r" \\")
+    lines.extend([r"\bottomrule", r"\end{tabular*}", r"\par\smallskip",
+                  r"\begin{minipage}{\linewidth}\footnotesize\raggedright Lower and upper are check bounds. "
+                  r"Distance is the absolute difference from a reported source median. Blank cells denote "
+                  r"internal bounds without observations. Rows count inputs to a range, which can be term "
+                  r"summaries rather than individual cases.\end{minipage}", r"\end{table}", ""])
     (TABLE_DIR / "calibration_quality.tex").write_text("\n".join(lines))
 
 
@@ -1119,9 +758,9 @@ def write_parameter_justification_table() -> None:
         ),
         (
             "Emergency irregularity",
-            "Emergency-procedure theory, shadow-docket scholarship, design prior",
+            "Specified procedural penalties",
             "No",
-            "ablation table",
+            "score audit",
             "headline movement can be partly mechanical",
         ),
         (
@@ -1160,34 +799,13 @@ def write_parameter_justification_table() -> None:
             "cross-jurisdiction comparisons are not direct validation targets",
         ),
     ]
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Parameter-justification framework}",
-        "\\label{tab:parameter-justification}",
-        "\\Description{Table classifying major parameter families by source of discipline, whether coefficients are estimated, sensitivity status, and main risk.}",
-        "\\footnotesize",
-        "\\setlength{\\tabcolsep}{4pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.35in}>{\\raggedright\\arraybackslash}p{2.05in}>{\\raggedright\\arraybackslash}p{0.45in}>{\\raggedright\\arraybackslash}p{1.05in}>{\\raggedright\\arraybackslash}p{2.10in}}",
-        "\\toprule",
-        "Parameter family & Source of discipline & Est. & Sensitivity tested? & Main risk \\\\",
-        "\\midrule",
-    ]
-    for family, discipline, estimated, sensitivity, risk in rows:
-        lines.append(
-            f"{tex_escape(family)} & {tex_escape(discipline)} & {tex_escape(estimated)} & "
-            f"{tex_escape(sensitivity)} & {tex_escape(risk)} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "parameter_justification.tex").write_text("\n".join(lines))
+    if any(row[2] != "No" for row in rows):
+        raise ValueError("Revise parameter estimation note")
+    compact_table("parameter_justification", "Evidence and assumptions behind parameter choices",
+                  "These parameter families use assumptions with varying empirical support.",
+                  ["Family", "Basis", "Check", "Limitation"],
+                  [[name, source, check, risk] for name, source, _, check, risk in rows],
+                  (.20, .27, .16, .30), "None of these coefficients is estimated in this exercise.")
 
 
 def read_sweep_rows() -> dict[str, dict[str, str]]:
@@ -1219,41 +837,16 @@ def write_sampled_prior_uncertainty_table() -> None:
     }
     rows = [row for row in read_prior_uncertainty_rows() if row["scenarioKey"] in selected]
     rows.sort(key=lambda row: float(row["directionalP50"]), reverse=True)
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Sampled-prior uncertainty bands for selected designs}",
-        "\\label{tab:sampled-prior-uncertainty}",
-        "\\Description{Table reporting sampled-prior 5th, 50th, and 95th percentile bands for directional score, rights protection, emergency irregularity, emergency downstream effect, lower-court compliance, government noncompliance, and constitutional conflict.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.45in}rrrrrrr>{\\raggedright\\arraybackslash}p{1.35in}}",
-        "\\toprule",
-        "Scenario & Score & Rights & Emerg. irregularity & Emerg. down. & Lower ct. & Gov. noncomp. & Conflict & Interpretation \\\\",
-        "\\midrule",
-    ]
-    for row in rows:
-        lines.append(
-            f"{tex_escape(row['scenario'])} & "
-            f"{float(row['directionalP05']):.3f}/{float(row['directionalP50']):.3f}/{float(row['directionalP95']):.3f} & "
-            f"{float(row['rightsProtectionP05']):.3f}/{float(row['rightsProtectionP50']):.3f}/{float(row['rightsProtectionP95']):.3f} & "
-            f"{float(row['shadowDocketAbuseP05']):.3f}/{float(row['shadowDocketAbuseP50']):.3f}/{float(row['shadowDocketAbuseP95']):.3f} & "
-            f"{float(row['emergencyDownstreamP05']):.3f}/{float(row['emergencyDownstreamP50']):.3f}/{float(row['emergencyDownstreamP95']):.3f} & "
-            f"{float(row['lowerCourtComplianceP05']):.3f}/{float(row['lowerCourtComplianceP50']):.3f}/{float(row['lowerCourtComplianceP95']):.3f} & "
-            f"{float(row['governmentNoncomplianceP05']):.3f}/{float(row['governmentNoncomplianceP50']):.3f}/{float(row['governmentNoncomplianceP95']):.3f} & "
-            f"{float(row['constitutionalConflictP05']):.3f}/{float(row['constitutionalConflictP50']):.3f}/{float(row['constitutionalConflictP95']):.3f} & "
-            f"{tex_escape(row['interpretation'].replace('front-line cluster', 'leading group'))} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "sampled_prior_uncertainty.tex").write_text("\n".join(lines))
+    def band(r, field):
+        return " / ".join(r[field + suffix] for suffix in ("P05", "P50", "P95"))
+    compact_table(
+        "sampled_prior_uncertainty", "Results across 32 sampled world profiles",
+        "Each cell shows the fifth, fiftieth and ninety-fifth percentiles of one simulated outcome.",
+        ["Design", "Directional score", "Disruption", "Noncompliance"],
+        [[SHORT_NAMES[r["scenarioKey"]], band(r, "directional"), band(r, "emergencyDownstream"),
+          band(r, "governmentNoncompliance")] for r in rows],
+        note="The full report also gives rights protection, irregularity, lower-court response and conflict.",
+    )
 
 
 def write_uncertainty_bands(averages: dict[str, dict[str, float]]) -> None:
@@ -1262,7 +855,7 @@ def write_uncertainty_bands(averages: dict[str, dict[str, float]]) -> None:
         ("term-limited-balanced", "18-year terms"),
         ("mandatory-written-emergency-reasoning", "Written emergency reasons"),
         ("automatic-merits-follow-up", "Emergency merits follow-up"),
-        ("emergency-restraint-court", "No emergency merits gap"),
+        ("emergency-restraint-court", "Restraint"),
         ("current-us-like", "Current-like"),
         ("strong-recusal-enforcement", "Strong recusal enforcement"),
         ("judicial-electorate-selection", "Judicial electorate selection"),
@@ -1316,37 +909,18 @@ def write_sensitivity_drivers_table() -> None:
             continue
         rows.append(row)
         per_prior[row["priorKey"]] += 1
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Sensitivity drivers and interpretation caveats}",
-        "\\label{tab:sensitivity-drivers}",
-        "\\Description{Table reporting top-cluster scenarios under selected named priors and the caveat that would change the interpretation.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.35in}>{\\raggedright\\arraybackslash}p{1.65in}rrrrrr>{\\raggedright\\arraybackslash}p{1.15in}}",
-        "\\toprule",
-        "Prior & Top-cluster design & Score & Rights & Emerg. irregularity & Emerg. down. & Gov. noncomp. & LC resist. & Caveat \\\\",
-        "\\midrule",
-    ]
-    for row in rows:
-        lines.append(
-            f"{tex_escape(row['priorName'])} & {tex_escape(row['scenario'])} & "
-            f"{float(row['directionalScore']):.3f} & {float(row['rightsProtection']):.3f} & "
-            f"{float(row['shadowDocketAbuse']):.3f} & {float(row['emergencyDownstreamEffect']):.3f} & "
-            f"{float(row['governmentNoncomplianceRate']):.3f} & {float(row['lowerCourtResistanceRisk']):.3f} & "
-            f"{tex_escape(row['interpretationRisk'].replace('front-line cluster', 'leading group'))} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "sensitivity_drivers.tex").write_text("\n".join(lines))
+    names = {"baseline": "Baseline", "high-emergency-share": "High emergency share",
+             "high-rights-risk": "High rights risk", "high-conflict": "High conflict",
+             "weak-mandate": "Weak mandate", "imported-legislative-family": "Imported legislation"}
+    compact_table(
+        "sensitivity_drivers", "Two high-scoring designs under each selected profile",
+        "Changing the prior profiles changes the identity of the highest scoring packages.",
+        ["Profile", "Design", "Score", "Rights", "Irregularity", "Disruption", "Noncompliance"],
+        [[names[r["priorKey"]], SHORT_NAMES[r["scenarioKey"]], r["directionalScore"], r["rightsProtection"],
+          r["shadowDocketAbuse"], r["emergencyDownstreamEffect"], r["governmentNoncomplianceRate"]] for r in rows],
+        note="The score orders designs using the directional composite. The 60 percent design requires "
+        "that vote share to invalidate a law. The full sweep contains all profiles and outcomes.",
+    )
 
 
 def read_pathway_dashboard_rows() -> list[dict[str, str]]:
@@ -1368,50 +942,16 @@ def write_pathway_validation_table() -> None:
         ("override_remand", "overrideAttemptRate"),
     ]
     by_key = {(row["pathway"], row["simulatorMetric"]): row for row in read_pathway_dashboard_rows()}
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Pathway-specific denominator audit}",
-        "\\label{tab:pathway-validation}",
-        "\\Description{Table separating certiorari, emergency, complaint/referral, lower-court compliance, and override/remand denominators with manuscript-use labels and next validation actions.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{0.86in}>{\\raggedright\\arraybackslash}p{1.08in}>{\\raggedright\\arraybackslash}p{1.18in}r>{\\raggedright\\arraybackslash}p{1.15in}>{\\raggedright\\arraybackslash}p{0.86in}>{\\raggedright\\arraybackslash}p{0.94in}>{\\raggedright\\arraybackslash}p{1.26in}}",
-        "\\toprule",
-        "Pathway & Construct & Sim. metric & Current & Source metric & Use & Compatibility & Next action \\\\",
-        "\\midrule",
-    ]
-    for key in selected:
-        row = by_key[key]
-        next_action = row["nextValidationAction"]
-        if row["denominatorCompatibility"] == "denominator_mismatch":
-            next_action = "validation target needed"
-        elif row["denominatorCompatibility"] == "mechanism_proxy":
-            next_action = "mechanism proxy"
-        elif row["validationUse"] == "proxy_context":
-            next_action = "proxy only"
-        elif "near" in row["denominatorCompatibility"]:
-            next_action = "near match"
-        lines.append(
-            f"{tex_escape(row['pathway'].replace('_', ' '))} & "
-            f"{tex_escape(row['construct'])} & "
-            f"{tex_escape(humanize_identifier(row['simulatorMetric']))} & "
-            f"{row['currentLikeValue']} & "
-            f"{tex_escape(humanize_identifier(row['sourceMetric']))} & "
-            f"{tex_escape(row['validationUse'].replace('_', ' '))} & "
-            f"{tex_escape(row['denominatorCompatibility'].replace('_', ' '))} & "
-            f"{tex_escape(next_action)} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "pathway_validation.tex").write_text("\n".join(lines))
+    rows = [by_key[key] for key in selected]
+    compact_table(
+        "pathway_validation", "What is being compared in the dashboard?",
+        "Source and model denominators often differ even if the metric names match.",
+        ["Measured concept", "Current", "Source field", "Compatibility"],
+        [[r["construct"], r["currentLikeValue"], humanize_identifier(r["sourceMetric"]),
+          r["denominatorCompatibility"].replace("_", " ")] for r in rows],
+        (.28, .11, .32, .23),
+        "Current gives the simulated campaign value. The final two columns describe the comparator.",
+    )
 
 
 def read_metric_semantics_rows() -> list[dict[str, str]]:
@@ -1436,66 +976,14 @@ def write_metric_semantics_table() -> None:
         "constitutionalConflict",
     ]
     by_metric = {row["metric"]: row for row in read_metric_semantics_rows()}
-    if "emergencyProcessIrregularity" not in by_metric and "shadowDocketAbuse" in by_metric:
-        by_metric["emergencyProcessIrregularity"] = {
-            **by_metric["shadowDocketAbuse"],
-            "metric": "emergencyProcessIrregularity",
-            "manuscriptInterpretation": "constructed emergency irregularity index",
-        }
-    if "emergencyProcessIrregularity" not in by_metric:
-        by_metric["emergencyProcessIrregularity"] = {
-            "metricFamily": "headline",
-            "metric": "emergencyProcessIrregularity",
-            "empiricalUse": "synthetic output",
-            "denominatorCompatibility": "not empirical target",
-            "manuscriptInterpretation": "constructed emergency irregularity index",
-        }
-    if "processLegitimacyProxy" not in by_metric and "publicConfidence" in by_metric:
-        by_metric["processLegitimacyProxy"] = {
-            **by_metric["publicConfidence"],
-            "metric": "processLegitimacyProxy",
-            "manuscriptInterpretation": "constructed process-legitimacy index",
-        }
-    if "emergencyRightsClaimantSuccess" not in by_metric:
-        by_metric["emergencyRightsClaimantSuccess"] = {
-            "metricFamily": "rights",
-            "metric": "emergencyRightsClaimantSuccess",
-            "empiricalUse": "synthetic output",
-            "denominatorCompatibility": "simulated emergency rights claimants",
-            "manuscriptInterpretation": "claimant success among rights-claimant cases with an emergency route",
-        }
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[p]",
-        "\\centering",
-        "\\caption{Metric semantics and manuscript use}",
-        "\\label{tab:metric-semantics}",
-        "\\Description{Table distinguishing empirical source comparisons, synthetic outputs, and reading-aid metrics by denominator or scale.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.12in}>{\\raggedright\\arraybackslash}p{1.42in}>{\\raggedright\\arraybackslash}p{1.02in}>{\\raggedright\\arraybackslash}p{1.12in}>{\\raggedright\\arraybackslash}p{2.55in}}",
-        "\\toprule",
-        "Family & Metric & Use & Compatibility & Manuscript interpretation \\\\",
-        "\\midrule",
-    ]
-    for metric in selected:
-        row = by_metric[metric]
-        lines.append(
-            f"{tex_escape(row['metricFamily'].replace('_', ' '))} & "
-            f"{tex_escape(humanize_identifier(row['metric']))} & "
-            f"{tex_escape(row['empiricalUse'].replace('_', ' '))} & "
-            f"{tex_escape(row['denominatorCompatibility'].replace('_', ' '))} & "
-            f"{tex_escape(row['manuscriptInterpretation'])} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "metric_semantics.tex").write_text("\n".join(lines))
+    compact_table(
+        "metric_semantics", "Interpretation of selected output fields",
+        "The grant rate conditions on procedures and the response measure is a synthetic index.",
+        ["Measure", "Use", "Interpretation"],
+        [[humanize_identifier(m), by_metric[m]["empiricalUse"].replace("_", " "),
+          by_metric[m]["manuscriptInterpretation"]] for m in selected],
+        (.25, .20, .49),
+    )
 
 
 def read_benchmark_readiness_rows() -> list[dict[str, str]]:
@@ -1525,50 +1013,14 @@ def write_benchmark_readiness_table() -> None:
         selected_keys.add(key)
     rows.sort(key=lambda row: int(row["priorityRank"]))
 
-    def short_use(value: str) -> str:
-        if value.startswith("do not frame"):
-            return "not validation yet"
-        if value.startswith("keep as loose"):
-            return "loose calibration only"
-        if value.startswith("keep as design"):
-            return "design context only"
-        if value.startswith("can support"):
-            return "bounded guardrail"
-        return value
-
-    lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Benchmark-readiness agenda for stronger validation}",
-        "\\label{tab:benchmark-readiness}",
-        "\\Description{Table listing high-priority benchmark and back-test gaps, required source evidence, and manuscript-use limits.}",
-        "\\scriptsize",
-        "\\setlength{\\tabcolsep}{3pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{r>{\\raggedright\\arraybackslash}p{0.80in}>{\\raggedright\\arraybackslash}p{1.15in}>{\\raggedright\\arraybackslash}p{1.10in}>{\\raggedright\\arraybackslash}p{2.35in}>{\\raggedright\\arraybackslash}p{1.65in}}",
-        "\\toprule",
-        "Rank & Pathway & Construct & Current gap & Required evidence & Manuscript use \\\\",
-        "\\midrule",
-    ]
-    for row in rows:
-        lines.append(
-            f"{row['priorityRank']} & "
-            f"{tex_escape(row['pathway'].replace('_', ' '))} & "
-            f"{tex_escape(row['construct'])} & "
-            f"{tex_escape(row['benchmarkStatus'])} & "
-            f"{tex_escape(row['requiredEvidence'])} & "
-            f"{tex_escape(short_use(row['manuscriptUseAfterCompletion']))} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\par\\footnotesize The agenda is generated from the denominator audit and is not itself validation evidence; it identifies source extractions required before stronger empirical language would be justified.",
-        "\\end{table}",
-        "",
-    ])
-    (TABLE_DIR / "benchmark_readiness.tex").write_text("\n".join(lines))
+    compact_table(
+        "benchmark_readiness", "Evidence still needed for selected comparisons",
+        "The application data need links among requests, dispositions and later legal position.",
+        ["Rank", "Construct", "Evidence needed"],
+        [[r["priorityRank"], r["construct"], r["requiredEvidence"]] for r in rows],
+        (.08, .27, .59),
+        "Rank refers to the existing acquisition queue. It has no interpretation as an effect size.",
+    )
 
 
 def write_certiorari_multi_term_table() -> None:
@@ -1702,69 +1154,27 @@ def write_mechanism_summary() -> None:
     def average(key: str, field: str) -> float:
         return totals[key][field] / weights[key]
 
-    def movement(value: float, lower_is_better: bool = False) -> str:
-        adjusted = -value if lower_is_better else value
-        if adjusted >= 0.050:
-            return "large improvement"
-        if adjusted >= 0.010:
-            return "small improvement"
-        if adjusted <= -0.050:
-            return "large deterioration"
-        if adjusted <= -0.010:
-            return "small deterioration"
-        return "no material movement"
-
-    def mechanism_reading(key: str) -> str:
-        if key in {"emergency-restraint", "written-emergency-reasoning", "automatic-merits-follow-up", "emergency-integrity-bundle"}:
-            return "emergency-process mechanism"
-        if key == "strong-recusal-enforcement":
-            return "recusal and process legitimacy"
-        if key == "judicial-electorate-selection":
-            return "appointment insulation comparison"
-        if key in {"constitutional-remand", "override-window", "remand-override-window-bundle"}:
-            return "post-decision response mechanism"
-        if key in {"randomized-merits-panels", "panel-jurisdiction-safeguards"}:
-            return "routing and correction mechanism"
-        return "mixed institutional mechanism"
-
+    columns = [
+        ("deltaShadowDocketAbuse", "Irregularity"), ("deltaEmergencyDownstreamEffect", "Disruption"),
+        ("deltaRightsProtection", "Rights"), ("deltaLowerCourtCompliance", "Response"),
+        ("deltaAdministrativeCost", "Cost"),
+    ]
     lines = [
-        "% Auto-generated by paper/scripts/generate_figures.py",
-        "\\begin{table}[hbt!]",
-        "\\centering",
-        "\\caption{Mechanism-level paired contrasts, interpreted by movement thresholds}",
-        "\\label{tab:mechanism-summary}",
-        "\\Description{Table summarizing weighted average paired contrasts as qualitative movement categories for emergency irregularity, emergency downstream effect, rights protection, lower-court compliance, administrative cost, and mechanism reading.}",
-        "\\footnotesize",
-        "\\setlength{\\tabcolsep}{4pt}",
-        "\\resizebox{\\textwidth}{!}{%",
-        "\\begin{tabular}{>{\\raggedright\\arraybackslash}p{1.55in}>{\\raggedright\\arraybackslash}p{1.25in}>{\\raggedright\\arraybackslash}p{1.25in}>{\\raggedright\\arraybackslash}p{1.05in}>{\\raggedright\\arraybackslash}p{1.05in}>{\\raggedright\\arraybackslash}p{1.05in}>{\\raggedright\\arraybackslash}p{1.55in}}",
-        "\\toprule",
-        "Mechanism & Emerg. irregularity & Emerg. downstream & Rights & Lower ct. & Cost & Reading \\\\",
-        "\\midrule",
+        r"\begin{table}[htbp]", r"\centering", r"\caption{Historical design contrasts in eight environments}",
+        r"\label{tab:mechanism-summary}",
+        r"\Description{Mean differences between catalog design pairs. Each pair has its own world seed and positions.}",
+        r"\footnotesize\setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.1}",
+        r"\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}", r"\toprule",
+        "Design comparison & " + " & ".join(title for _, title in columns) + r" \\", r"\midrule",
     ]
     for key in selected:
-        shadow = average(key, "deltaShadowDocketAbuse")
-        downstream = average(key, "deltaEmergencyDownstreamEffect")
-        rights = average(key, "deltaRightsProtection")
-        lower_court = average(key, "deltaLowerCourtCompliance")
-        cost = average(key, "deltaAdministrativeCost")
-        lines.append(
-            f"{tex_escape(names[key])} & "
-            f"{tex_escape(movement(shadow, lower_is_better=True))} ({shadow:+.3f}) & "
-            f"{tex_escape(movement(downstream, lower_is_better=True))} ({downstream:+.3f}) & "
-            f"{tex_escape(movement(rights))} ({rights:+.3f}) & "
-            f"{tex_escape(movement(lower_court))} ({lower_court:+.3f}) & "
-            f"{tex_escape(movement(cost, lower_is_better=True))} ({cost:+.3f}) & "
-            f"{tex_escape(mechanism_reading(key))} \\\\"
-        )
-    lines.extend([
-        "\\bottomrule",
-        "\\end{tabular}",
-        "}%",
-        "\\par\\footnotesize Thresholds: no material movement is $|\\Delta|<.010$; small movement is $.010\\leq|\\Delta|<.050$; large movement is $|\\Delta|\\geq.050$. Cost deterioration means higher modeled administrative cost.",
-        "\\end{table}",
-        "",
-    ])
+        cells = " & ".join("$" + f"{average(key, field):+.4f}" + "$" for field, _ in columns)
+        lines.append(tex_escape(names[key]) + " & " + cells + r" \\")
+    lines.extend([r"\bottomrule", r"\end{tabular*}", r"\par\smallskip",
+                  r"\begin{minipage}{\linewidth}\footnotesize\raggedright Variant minus base. Values average "
+                  r"the eight rounded input rows for each pair. These contrasts use the original streams. "
+                  r"Several institutional features can change within a pair.\end{minipage}",
+                  r"\end{table}", ""])
     (TABLE_DIR / "mechanism_summary.tex").write_text("\n".join(lines))
 
 
@@ -1779,7 +1189,7 @@ def main() -> None:
     write_selected_campaign_table(averages)
     write_normative_scores_table(averages)
     write_emergency_walkthrough_table()
-    write_non_mechanical_diagnostics_table(averages)
+    write_campaign_routing_table(averages)
     write_process_legitimacy_robustness_table(averages)
     write_mechanical_emergent_table()
     write_litigation_pipeline_table(averages)

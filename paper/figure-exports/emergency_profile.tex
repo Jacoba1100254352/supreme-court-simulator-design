@@ -1,5 +1,9 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.25in,paperwidth=7.6in,paperheight=5.6in]{geometry}
+\usepackage[margin=0.12in,paperwidth=6.85in,paperheight=4.75in]{geometry}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Emergency-review and process-legitimacy profile},pdfsubject={For each package the bars show irregularity, risk and process legitimacy. All three emergency packages have lower irregularity than the comparator. AI-assisted plot of simulation data.},pdfauthor={},pdflang={en-US}}
+\IfFileExists{accsupp.sty}{\usepackage{accsupp}}{%
+  \newcommand{\BeginAccSupp}[1]{}\newcommand{\EndAccSupp}[1]{}}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
@@ -7,9 +11,9 @@
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \pagestyle{empty}
 \begin{document}
-\noindent\textbf{Emergency-review and process-legitimacy profile}\par
-\smallskip
-\noindent\input{../figures/emergency_profile}
-\par\smallskip
-\noindent\footnotesize Accessibility description: Horizontal bar chart comparing emergency irregularity, emergency legitimacy risk, and process legitimacy.
+\vspace*{\fill}
+\noindent\BeginAccSupp{method=escape,ActualText={For each package the bars show irregularity, risk and process legitimacy. All three emergency packages have lower irregularity than the comparator. AI-assisted plot of simulation data.}}%
+\resizebox{\linewidth}{!}{\input{../figures/emergency_profile}}%
+\EndAccSupp{}\par
+\vspace*{\fill}
 \end{document}

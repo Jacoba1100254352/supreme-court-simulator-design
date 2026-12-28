@@ -1,21 +1,23 @@
-\begin{table}[p]
+\begin{table}[htbp]
 \centering
-\caption{Representative model weights and decision rules}
+\caption{Selected decision rules and weights}
 \label{tab:model-weights}
-\Description{Table summarizing representative admission, voting, emergency, conflict, legitimacy, and override weights used by the simulator.}
-\scriptsize
-\renewcommand{\arraystretch}{0.9}
-\begin{tabular}{>{\raggedright\arraybackslash}p{1.10in}>{\raggedright\arraybackslash}p{2.65in}>{\raggedright\arraybackslash}p{2.05in}}
+\Description{Procedural actions affect the state, conflict, lower-court response and cost through distinct channels. The coefficients are stipulated.}
+\footnotesize
+\renewcommand{\arraystretch}{1.19}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.20\linewidth}>{\raggedright\arraybackslash}p{.73\linewidth}@{}}
 \toprule
-Component & Representative rule & Interpretation \\
+Stage & Selected terms before truncation \\
 \midrule
-Admission & $0.18 + .22$ cert pressure $+ .12$ lower-court conflict $+ .10$ lower-court error $+ .13$ split depth $+ .06$ genuine split $+ .15$ SG signal $+ .10$ amicus signal $+ .08$ split maturity $+ .07$ relist signal $+ .06$ bar capital $+ .10$ claim strength $+ .09$ vehicle quality $+ .05$ specialist counsel $+ .05$ repeat-player signal $+ .05$ strategic-plaintiff signal $+ .02$ forum-shopping signal $+ .08$ conditional reversal $-.06$ settlement pressure $-.16$ vehicle defect, plus path adjustment, CFR, and CVSG increments & Admission is an institutional screen, not a fixed docket quota. \\
-Voting & Legal concern receives weight $.42$; rights concern uses rights burden, justice rights sensitivity, and weight $.44$; claim strength, vehicle quality, and bar capital can modestly increase merits credibility; democratic mandate, legislative quality, institutionalism, emergency deference, repeat-player pressure, forum-shopping signal, precedent stability, and accountability pull reduce or increase invalidation propensity. & Merits votes mix legal, rights, strategic, institutional, and emergency-deference considerations. \\
-Emergency irregularity & Open emergency rule base $.32$, no-merits penalty $.22$, shadow stay $.24$, reasoned order $-.08$, merits acceleration $-.07$, partisan salience $.12$, ambiguity $.08$, emergency opportunism $.10$. & The legacy \texttt{shadowDocketAbuse} field is retained in CSV outputs for compatibility; the paper-facing index is emergency irregularity. \\
-Process legitimacy & Legitimacy base $.48$, public attention $.16$, legislative quality $.10$, merits reason-giving $.18$, recusal discipline up to $.16$, council warning $.06$, emergency-process boost or shadow-stay penalty, emergency irregularity $-.24$, partisan alignment $-.20$; the process-legitimacy proxy then subtracts emergency legitimacy risk $.18$, partisan alignment $.12$, appointment pressure $.08$, and court-curbing $.10$. & The index rewards visible process and penalizes opaque or partisan-looking intervention; it is not direct public-opinion measurement. \\
-Compliance & Lower-court compliance rises with enforcement capacity and merits clarity, and falls with lower-court conflict, error risk, split depth, ideological drift, lower-court resistance, state conflict, invalidation shock, and government noncompliance. & Enforcement and implementation are modeled separately from formal legal validity. \\
-Conflict & Conflict potential $.38$, executive defiance $.18$, lower-court conflict $.08$, lower-court resistance $.10$, forum shopping $.04$, conflict load $.12$, legislative defiance $.10$, government noncompliance, emergency downstream effect, invalidating high-mandate laws $.14$, emergency relief $.12$, cross-court disagreement $.16$, override attempt $.06$. & Constitutional conflict is cumulative and rises when legal disagreement becomes interbranch disagreement. \\
-Override & Attempt pressure combines override pressure $.34$, democratic mandate $.30$, public attention $.18$, conflict load $.12$, legislative defiance $.12$, override adaptation $.10$, and rights-burden penalty $-.24$. & Accountability devices affect implementation only after invalidation and can generate rights carveouts or repeated override loops. \\
+Admission & A preliminary score starts at 0.18. Contributions include $0.22$ times certiorari pressure, $0.15$ times the Solicitor General signal, $0.13$ times split depth and $0.12$ times lower-court conflict. A requested response adds 0.055 and an invitation for government views adds 0.13. Certiorari paths receive an additional screening calculation.\\
+Voting & The model combines legal concern, rights burden, the member's rights sensitivity, case quality, institutional commitments and a random draw. Interim relief and merits invalidation use the same vote count. Voting thresholds can differ.\\
+Procedure & Current-like and automatic rules require a majority for relief. The written rule uses the ceiling of 60\% of participants. Relief intensity must exceed 0.42. The current-like rule further requires no initial merits review.\\
+Irregularity & The base is 0.32 for the current-like rule, 0.05 for written, 0.04 for automatic and 0.02 for restraint. No merits review adds 0.22 and a shadow stay adds 0.24. Reasons subtract 0.08 and acceleration subtracts 0.07. Salience, ambiguity and opportunism contribute with weights 0.12, 0.08 and 0.10.\\
+Legitimacy & Merits review contributes $+0.18$ or its absence $-0.12$. Reasons and acceleration each add 0.04. A shadow stay subtracts 0.08. Irregularity and partisan alignment carry weights $-0.24$ and $-0.20$. The confidence proxy further deducts risk, alignment, appointment pressure and curbing.\\
+Conflict & Conflict potential has weight 0.38, executive defiance 0.18, prior conflict load 0.12 and disruption 0.12. A shadow stay adds 0.12. A failed or successful override attempt adds 0.06. The first pass precedes the draw for noncompliance.\\
+Government & The noncompliance probability includes underlying risk at 0.36, preliminary conflict at 0.16 and enforcement capacity at $-0.14$. The model adds 0.32 for a prior strategic choice of open noncompliance or 0.10 for bureaucratic resistance.\\
+Lower court & For admitted cases the response score starts at 0.68. Merits review adds 0.08 or its absence costs 0.03. Transfer adds 0.04. Government noncompliance costs 0.16. Enforcement capacity, conflict, remand and settlement also matter.\\
+Cost & A triggered procedure adds 0.05. A response window adds 0.03, otherwise writing or acceleration adds 0.06. The written and automatic rules add another 0.03 for every admitted matter. Screened cases contribute 0.36 times the design cost.\\
 \bottomrule
 \end{tabular}
 \end{table}

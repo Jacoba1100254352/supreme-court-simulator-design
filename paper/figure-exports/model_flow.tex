@@ -1,5 +1,9 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.25in,paperwidth=7.6in,paperheight=5.6in]{geometry}
+\usepackage[margin=0.12in,paperwidth=6.85in,paperheight=4.75in]{geometry}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Simulation state-transition flowchart},pdfsubject={Potential disputes are screened before review. An emergency procedure may provide relief or accelerate review. Decisions affect later cases. AI-assisted model diagram.},pdfauthor={},pdflang={en-US}}
+\IfFileExists{accsupp.sty}{\usepackage{accsupp}}{%
+  \newcommand{\BeginAccSupp}[1]{}\newcommand{\EndAccSupp}[1]{}}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
@@ -7,9 +11,9 @@
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \pagestyle{empty}
 \begin{document}
-\noindent\textbf{Simulation state-transition flowchart}\par
-\smallskip
-\noindent\input{../figures/model_flow}
-\par\smallskip
-\noindent\footnotesize Accessibility description: Flowchart showing filed universe, access path, admission screen, screen-out, settlement, emergency route, merits route, decision, post-decision response, and output diagnostics.
+\vspace*{\fill}
+\noindent\BeginAccSupp{method=escape,ActualText={Potential disputes are screened before review. An emergency procedure may provide relief or accelerate review. Decisions affect later cases. AI-assisted model diagram.}}%
+\resizebox{\linewidth}{!}{\input{../figures/model_flow}}%
+\EndAccSupp{}\par
+\vspace*{\fill}
 \end{document}

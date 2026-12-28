@@ -16,21 +16,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MAIN = ROOT / "paper" / "emergency-review-constitutional-court-design.tex"
+SUPPLEMENT = ROOT / "paper" / "technical-supplement.tex"
+ESTIMATES = ROOT / "paper" / "emergency-estimates.csv"
 BIB = ROOT / "paper" / "references.bib"
 AUDIT = ROOT / "paper" / "source-audit.csv"
 CALIBRATION_PROVENANCE = ROOT / "data" / "calibration" / "provenance-manifest.csv"
 LEGISLATIVE_PROVENANCE = ROOT / "data" / "external" / "legislative" / "source-provenance.csv"
 
 REQUIRED_SECTIONS = {
-    "Claim Boundaries and Interpretation",
-    "Theory and Design Space",
-    "Expectations",
-    "Model",
-    "Calibration and Plausibility Checks",
-    "Metrics",
-    "Emergency-Review Results",
-    "Sensitivity and Robustness",
-    "Limitations",
+    "What does an emergency order change?", "Why the evidence permits competing expectations",
+    "Design of the simulation", "Results", "What can an application history establish?", "Implications",
+    "Reading the outcomes", "Paired experiment and historical reconstruction", "Additional campaign results",
+    "Calibration and evidence boundaries", "What the docket audit can support", "Reproduction and research assistance",
 }
 
 
@@ -57,9 +54,16 @@ def main() -> None:
         fail("data/calibration/provenance-manifest.csv is missing")
     if not LEGISLATIVE_PROVENANCE.exists():
         fail("data/external/legislative/source-provenance.csv is missing")
-    source = MAIN.read_text()
+    documents = {"Article": MAIN.read_text(), "Supplement": SUPPLEMENT.read_text()}
     existing_bib_keys = bib_keys()
-    manuscript_citations = cited_keys(source)
+    manuscript_citations = cited_keys(documents["Article"])
+    audited_citations, linked_estimates = set(), set()
+    with ESTIMATES.open(newline="") as handle:
+        identifiers = [r["estimateID"] for r in csv.DictReader(handle)]
+    if not identifiers or len(identifiers) != len(set(identifiers)):
+        fail("missing or duplicated estimate IDs")
+    if manuscript_citations != existing_bib_keys:
+        fail("article and bibliography differ: " + ", ".join(sorted(existing_bib_keys ^ manuscript_citations)))
 
     rows = list(csv.DictReader(AUDIT.open(newline="")))
     if len(rows) < 12:
@@ -75,6 +79,17 @@ def main() -> None:
             fail(f"duplicate claimId {claim_id}")
         claim_ids.add(claim_id)
 
+        for field in ("manuscriptSection", "document", "manuscriptClaim", "evidencePath", "evidenceDetail",
+                      "units", "uncertainty", "notes"):
+            if not row.get(field, "").strip():
+                fail(f"{claim_id} missing {field}")
+        source = documents.get(row["document"], "")
+        bounds = row["estimateRange"]
+        if bounds:
+            match = re.fullmatch(r"E(\d{4})-E(\d{4})", bounds)
+            if not match or int(match[1]) > int(match[2]):
+                fail(f"{claim_id} has invalid estimate range {bounds}")
+            linked_estimates.update(f"E{i:04d}" for i in range(int(match[1]), int(match[2])+1))
         section = row.get("manuscriptSection", "").strip()
         sections.add(section)
         if section and f"\\section{{{section}}}" not in source and f"\\section*{{{section}}}" not in source:
@@ -83,11 +98,12 @@ def main() -> None:
         evidence_path = row.get("evidencePath", "").strip()
         if evidence_path:
             path = ROOT / evidence_path
-            if not path.exists():
+            if not path.is_file() or ROOT not in path.resolve().parents:
                 fail(f"{claim_id} evidence path does not exist: {evidence_path}")
 
         citation_field = row.get("citationKeys", "").strip()
         for key in [item.strip() for item in citation_field.split(";") if item.strip()]:
+            audited_citations.add(key)
             if key not in existing_bib_keys:
                 fail(f"{claim_id} cites missing bibliography key: {key}")
             if key not in manuscript_citations:
@@ -97,6 +113,10 @@ def main() -> None:
         if status != "checked":
             fail(f"{claim_id} status must be checked, not {status!r}")
 
+    if audited_citations != manuscript_citations:
+        fail("literature claims do not account for every citation")
+    if linked_estimates != set(identifiers):
+        fail("claim table and numerical estimate IDs differ")
     missing_sections = REQUIRED_SECTIONS - sections
     if missing_sections:
         fail("source traceability inventory is missing sections: " + ", ".join(sorted(missing_sections)))
@@ -143,7 +163,8 @@ def main() -> None:
         fail("legislative provenance is missing paper-legislative-profile")
 
     print(
-        f"Source traceability check passed ({len(rows)} anchored claims; "
+        f"Source traceability check passed ({len(rows)} claims, {len(identifiers)} estimates, "
+        f"{len(manuscript_citations)} references; "
         "substantive artifact checks run separately)."
     )
 

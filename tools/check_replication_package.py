@@ -260,6 +260,8 @@ def main() -> None:
         targets = sorted((checkout / "reports").glob("*.csv"))
         targets += sorted((checkout / "paper" / "tables").glob("*.tex"))
         targets += sorted((checkout / "paper" / "figures").glob("*.tex"))
+        targets += sorted((checkout / "paper" / "figure-exports").glob("*.tex"))
+        targets += [checkout / "paper/emergency-estimates.csv", checkout / "paper/figure-exports/descriptions.md"]
         before = {path.relative_to(checkout): hashlib.sha256(path.read_bytes()).hexdigest() for path in targets}
         run(["make", "test", "campaign-v0", "campaign-v1", "campaign-v2", "diagnostics",
              "emergency-replay", "expert-review-check", "paper-strict-check", "replication-package"], checkout)
@@ -283,6 +285,8 @@ def main() -> None:
         targets = sorted((checkout / "reports").glob("*.csv"))
         targets += sorted((checkout / "paper" / "tables").glob("*.tex"))
         targets += sorted((checkout / "paper" / "figures").glob("*.tex"))
+        targets += sorted((checkout / "paper" / "figure-exports").glob("*.tex"))
+        targets += [checkout / "paper/emergency-estimates.csv", checkout / "paper/figure-exports/descriptions.md"]
         before = {path.relative_to(checkout): hashlib.sha256(path.read_bytes()).hexdigest() for path in targets}
         run(["make", "test", "campaign-v0", "campaign-v1", "campaign-v2", "diagnostics",
              "emergency-replay", "expert-review-check", "paper"], checkout)

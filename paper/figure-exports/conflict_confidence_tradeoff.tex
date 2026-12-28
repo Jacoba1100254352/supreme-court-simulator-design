@@ -1,5 +1,9 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.25in,paperwidth=7.6in,paperheight=5.6in]{geometry}
+\usepackage[margin=0.12in,paperwidth=6.85in,paperheight=4.75in]{geometry}
+\usepackage{hyperref}
+\hypersetup{pdftitle={Process-legitimacy and constitutional-conflict tradeoff},pdfsubject={The current-like design has conflict 0.511 and process legitimacy 0.345. The three emergency packages have less conflict and higher process legitimacy. AI-assisted plot of simulation data.},pdfauthor={},pdflang={en-US}}
+\IfFileExists{accsupp.sty}{\usepackage{accsupp}}{%
+  \newcommand{\BeginAccSupp}[1]{}\newcommand{\EndAccSupp}[1]{}}
 \usepackage{xcolor}
 \usepackage{graphicx}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
@@ -7,9 +11,9 @@
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \pagestyle{empty}
 \begin{document}
-\noindent\textbf{Process-legitimacy and constitutional-conflict tradeoff}\par
-\smallskip
-\noindent\input{../figures/conflict_confidence_tradeoff}
-\par\smallskip
-\noindent\footnotesize Accessibility description: Scatter plot of process legitimacy against the constitutional-conflict index for selected court designs.
+\vspace*{\fill}
+\noindent\BeginAccSupp{method=escape,ActualText={The current-like design has conflict 0.511 and process legitimacy 0.345. The three emergency packages have less conflict and higher process legitimacy. AI-assisted plot of simulation data.}}%
+\resizebox{\linewidth}{!}{\input{../figures/conflict_confidence_tradeoff}}%
+\EndAccSupp{}\par
+\vspace*{\fill}
 \end{document}

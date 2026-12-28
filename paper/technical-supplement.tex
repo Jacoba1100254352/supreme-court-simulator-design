@@ -1,53 +1,293 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,booktabs,array,graphicx,pdflscape,hyperref}
-\hypersetup{hidelinks}
+\usepackage{amsmath,booktabs,array,graphicx,xcolor,pdflscape,hyperref}
+\IfFileExists{microtype.sty}{\usepackage[nopatch]{microtype}}{}
+\IfFileExists{accsupp.sty}{\usepackage{accsupp}}{%
+  \newcommand{\BeginAccSupp}[1]{}\newcommand{\EndAccSupp}[1]{}}
+\hypersetup{hidelinks,pdfauthor={},pdflang={en-US},pdftitle={Technical Supplement. Emergency Relief at the U.S. Supreme Court: Which Simulated Benefits Survive Changes in Scoring?}}
 \setlength{\emergencystretch}{3em}
 \providecommand{\Description}[1]{}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=-1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 \renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \let\originaltable\table
 \let\endoriginaltable\endtable
 \renewenvironment{table}[1][]{\originaltable[!htbp]}{\endoriginaltable}
-\title{Technical Supplement\\Emergency Review and Constitutional Court Design by Simulation}
-\author{Anonymous Author(s)}
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{10pt}
+\renewcommand{\topfraction}{.95}
+\renewcommand{\bottomfraction}{.85}
+\renewcommand{\textfraction}{.05}
+\raggedbottom
+\title{Emergency Relief at the U.S. Supreme Court: Which Simulated Benefits Survive Changes in Scoring?}
+\author{Technical Supplement}
 \date{}
 \begin{document}
 \maketitle
 
-This supplement preserves detailed diagnostic tables and representative model weights accompanying the anonymous manuscript. The quantities are synthetic model outputs or coding assumptions, not estimates of causal reform effects. The replication materials contain the full source, frozen inputs, and report generators.
+\section{Reading the outcomes}
 
-Table~\ref{tab:normative-scores} reports alternative reading aids for different constitutional priorities: rights priority, emergency restraint, democratic responsiveness, legal stability, low conflict, and administrative feasibility. The table makes visible that any single score embeds a normative weighting choice.
+The paired study changes emergency rules on the same generated cases. Tables~\ref{tab:versions}--\ref{tab:penalty-roots} detail that experiment and its historical comparison. I first document the index definitions and then return to the paired estimates. All tables of courts refer to simulations. The application audit at the end uses public records.
+
+Table~\ref{tab:normative-scores} shows how the same 20-environment campaign looks under different priorities. Each column is an index with higher values favored by its definition. The restraint index directly includes required reasons, acceleration and the complements of irregularity, emergency legitimacy risk, disruption and opportunism. A rule that changes any of those procedures changes the index by construction.
+
 \input{tables/normative_scores}
 
-The directional score is intentionally secondary:
-\[
-\begin{aligned}
-\mathrm{DirectionalScore}_s = \mathrm{mean}(&\mathrm{StabilityRights}_s,
-\mathrm{LegitimacyControl}_s,\mathrm{ClaimantSuccess}_s,\\
-&\mathrm{PrecedentDurability}_s,\mathrm{LowerCourtCompliance}_s,
-\mathrm{EliteAcceptance}_s,\\
-1-\mathrm{AdministrativeCost}_s).
-\end{aligned}
-\]
-The stability-rights component averages legal stability, precedent durability, lower-court compliance, enforcement capacity, lower-court-resistance restraint, rights protection, reversal restraint, and conflict restraint. The legitimacy-control component averages legitimacy, democratic responsiveness, independence-accountability balance, partisan-alignment restraint, emergency-irregularity restraint, emergency-legitimacy-risk restraint, emergency-downstream restraint, government-noncompliance restraint, recusal-pressure restraint, forum-shopping restraint, emergency-opportunism restraint, and strategic-pressure restraint. Because those choices are normative, the paper uses the directional score only as a reading aid. Score differences below .010 are treated as indistinguishable in the manuscript's substantive interpretation.
+The broad campaign's directional score averages seven components. They are stability and rights, legitimacy and control, claimant credit, precedent durability, lower-court response, elite acceptance and one minus cost. Some terms enter more than once. For example, durability and lower-court response also enter stability and rights. I use no such aggregate as the paired study's primary endpoint.
 
 \clearpage
-\begin{landscape}
-\setlength{\textwidth}{\linewidth}
-Table~\ref{tab:pipeline-diagnostics} is the audit table for the concern that formal court design might overweight the model. It exposes litigation-pipeline and downstream-enforcement quantities directly: certiorari admission, court-requested response, CVSG request, bar capital, claim strength, vehicle quality, genuine lower-court split rate, lower-court split depth, lower-court resistance, forum shopping, pre-review settlement, strategic plaintiff selection, repeat-player advantage, enforcement capacity, emergency opportunism, recusal incentive pressure, government noncompliance, emergency downstream effect, and precedent durability.
+\subsection{From a dispute to a decision}
+
+The generator draws case facts before screening. Table~\ref{tab:pipeline-diagnostics} separates features of those cases from choices made later. A candidate dispute may go unfiled, be screened out or reach the court. The response and invitation variables can affect admission. The filing and admission equations do not use previous court state. An admitted matter can trigger an emergency procedure before any merits vote is given legal effect. The vote count feeds both decisions. The final decision updates the state for the next matter.
+
 \input{tables/pipeline_diagnostics}
-\end{landscape}
+
+A zero on the all-matter relief variable can mean that a potential dispute never reached the court, the emergency procedure never began, the court took an intermediate step, or the matter concluded without a stay. The filing-stage population in an empirical study requires separate eligibility and exit codes. Even the generated explicit request subset includes cases without a triggered procedure.
 
 \clearpage
-Table~\ref{tab:mechanical-emergent} records the interpretive rule used in the results section: index movement is most informative when it travels with downstream rights, compliance, implementation, conflict, or cost measures.
+\subsection{Dependencies among outcomes}
+
+Table~\ref{tab:mechanical-emergent} connects each interpretation to a feature of the program. For example, the lower-court response index directly rewards merits review. Noncompliance is a separate random event, yet it can respond to the score through the conflict equation. Treating either variable as a clean external check would miss the link.
+
 \input{tables/mechanical_emergent}
 
+For an emergency case, define $p,q,n,o$ and $G,S,R,A,F$ as in the article. The implemented grant charge is $0.12G+0.06G+0.02(1-G)$. It equals $0.02+0.16G$. The separate penalty $0.18S$ applies even when a shadow stay also carries an explanation. The score uses the case's original pressure and opportunism, while the trigger responds to the evolving state. Replacing $G$ by $G\lor A$ would affect the legitimacy risk charge, the follow-through branch, disruption, and learning from unmet requests. The version audit lists each consumer.
+
 \clearpage
-Table~\ref{tab:model-weights} records representative weights used by the simulator. These are source-informed and design-prior coding choices, not fitted coefficients.
+\subsection{Additional equations}
+
+Table~\ref{tab:model-weights} gives selected terms used in the admitted-case equations and the separate cost assigned on screening. The Java files \path{AdmissionFilter.java}, \path{ConstitutionalReviewProcess.java}, \path{DisruptionWeights.java} and \path{CourtState.java} carry the full equations. These coefficients specify the simulation and carry no fitted standard errors.
+
 \input{tables/model_weights}
 
 \clearpage
+\section{Paired experiment and historical reconstruction}
+
+The historical replay uses the same legislative input, scenario positions and pair-specific seed offsets as the original comparison. Table~\ref{tab:versions} preserves that design. The original package comparisons use different simulation positions for the two courts. The isolated rules compare courts in the same position. The largest absolute difference between identical historical designs in different positions is 0.003669. The historical zero-credit estimates therefore have a different interpretation from a contrast that also changes the stream position.
+
+\input{tables/version_replay}
+
+The replay rebuilds both source trees from versioned changes and checks their hashes. The two programs reproduce their respective 540-row campaigns, 200-row mechanism reports and 390-row diagnostic files. The earlier implementation treats acceleration as a grant. The corrected implementation reserves a grant for an actual modeled stay. The final campaign also repairs two stay-docket ratios. Each numerator now includes only events from the corresponding docket category. This changes 520 of 540 rows in each of those two fields relative to the corrected historical checkpoint. The mechanism file is unchanged by that last repair.
+
+The paired design varies all arms against the same worlds. Table~\ref{tab:case-contrasts} shows the zero-credit results. Equal environment weights are a design choice. Nothing in the exercise estimates how often the U.S. Court will face each environment.
+
+\input{tables/case_contrasts}
+
+\clearpage
+\subsection{Scoring on the same events and on new paths}
+
+At a given weight vector the fixed calculation reuses each matter's original trigger, decision, later label and court history. I truncate each recalculated value before summing it. The live calculation reruns every arm with the same random inputs. Table~\ref{tab:channels} gives selected settings from the 27 combinations and the additional diagonal points. In the final row I also remove the credit for a nonreversing event and the charge for reversal.
+
+\input{tables/score_channels}
+
+The paired live-minus-fixed differences at zero direct credits are $+0.00083$ for the written rule, $+0.00147$ for automatic review and $+0.00079$ for no relief. The full-credit paths reproduce by construction. The experiment does not remove direct procedural terms from the other equations in Table~\ref{tab:model-weights}. Table~\ref{tab:feedback-outcomes} shows the implications for those other measures.
+
+\input{tables/feedback_outcomes}
+
+\clearpage
+\subsection{Replication unit and uncertainty}
+
+For each of 13 seeds I draw 60 replications. Within one replication I weight the eight environments by $1/8$ each. Each environment has 48 matters. Table~\ref{tab:seed-ranges} isolates the first seed and describes variation among the others. Reversing the arm order, duplicating the current-like court in another position and replaying it alone in its original position leave the paired results unchanged across all 104 seed and environment combinations. In particular, unmatched consumption of a random draw in one procedure cannot move another matter's random stream.
+
+\input{tables/seed_ranges}
+
+Let $X_{jb}$ and $N_{jb}$ denote the weighted numerator and denominator for arm $j$ in block $b$. I estimate $q_j=\bar X_j/\bar N_j$. For $B=780$ blocks, define
+\[
+ u_{jb}=(X_{jb}-q_jN_{jb})/\bar N_j,\quad
+ v_b=u_{1b}-u_{0b},\quad
+ \widehat{\mathrm{se}}=\sqrt{\frac{\sum_b(v_b-\bar v)^2}{B(B-1)}}.
+\]
+The 95\% interval adds and subtracts $1.96\,\widehat{\mathrm{se}}$ from $q_1-q_0$. This pools the denominators before division. An individual block can have zero requests. For all matters, $N_{jb}=48$ and the expression reduces to the usual paired standard error. Zero denominators in historical aggregate exports yield a sentinel zero and require checking separately.
+
+The extension rule concerns only the three main rule contrasts at full and zero credits. The largest half-width is 0.0007182. The intervals describe simulation noise in the specified comparisons. They omit uncertainty in the coefficients, environments, behavioral equations and measurement choices. The grid and secondary intervals are pointwise. I make no multiplicity-adjusted discovery claims.
+
+\clearpage
+\subsection{Thresholds after inspecting the main results}
+
+The internal plan specifies a joint change in the three direct credits and a separate removal of later-event terms. I add the following checks after inspecting those results. With direct and later terms off, the remaining untruncated value for a triggered case lies between 0.02 and 0.92. I can therefore vary the two stay charges on fixed histories without further clipping. Let $a_b$ be the difference with a charge removed and $b_b$ the difference in the incidence of the charged event. For a target $t$ the threshold and block influence are
+\[
+ c=(t-\bar a)/\bar b,\qquad u_b=-(a_b+c b_b-t)/\bar b.
+\]
+I report a crossing only for a nonzero slope and a solution in the examined range. Table~\ref{tab:penalty-roots} gives the estimates. A positive sign after removing the shadow charge does not imply a large adverse effect. Both positive differences are below 0.010.
+
+\input{tables/penalty_roots}
+
+I also solve for the duration at which the higher rate of relief would leave expected days under a stay unchanged. With the same requests in every arm, let $G_{jb}$ count stays among those requests. At seven days per comparator stay the threshold in the other arm is $7\bar G_0/\bar G_1$. A paired ratio calculation gives 6.928 days (6.896 to 6.961) for the written rule and 6.224 (6.197 to 6.252) for automatic review. No finite duration solves the equation for an arm that never grants a stay. These numbers scale linearly with the assumed comparator duration. They provide neither a legal exposure clock nor a forecast of duration.
+
+\clearpage
+\section{Additional campaign results}
+
+The original campaign contains 27 designs for each of 20 environments. Each design and environment contributes 80 runs of 64 matters at base seed 20260501. Tables~\ref{tab:v2-selected} and~\ref{tab:campaign-routing} average the reported cells with the recorded environment weights. The campaign uses design-specific random streams. I retain its rounded figures for comparability with prior reports. The 780-block intervals in the article belong only to the paired experiment.
+
+\input{tables/v2_selected}
+\input{tables/campaign_routing}
+
+The only shadow route in these four emergency packages belongs to the current-like design. In the campaign the mean conditional grant fraction for automatic review happens to round to the same number as its overall acceleration rate. The event and the denominator both differ. The conditional fraction is an average of ratios across environments, so it need not equal the ratio of the two displayed means.
+
+\clearpage
+\subsection{Application surge and legacy comparisons}
+
+Table~\ref{tab:emergency-walkthrough} fixes one environment in the broad campaign. The disposition can change even where the trigger rates are similar. Table~\ref{tab:mechanism-summary} instead uses the original pair-by-pair diagnostic. Each variant has a named baseline. The report records the two identifiers and the eight environments for every pair. Its three-decimal inputs explain small differences from the higher precision replay. The word mechanism in the archive names the intended comparison. Several pairs change other design features too.
+
+\input{tables/emergency_walkthrough}
+\input{tables/mechanism_summary}
+
+\clearpage
+\subsection{Alternative summaries}
+
+Table~\ref{tab:process-legitimacy-robustness} illustrates the sensitivity of the process legitimacy proxy. The first adjustment adds $0.24$ times mean irregularity to the aggregate. Subsequent adjustments restore half that term, $0.18$ times emergency legitimacy risk or $0.32$ times partisan alignment, respectively. They are separate arithmetic calculations. The adjustments can differ from the effect of changing the underlying equation because it truncates each outcome. The main experiment avoids this problem by rescoring individual matters.
+
+\input{tables/process_legitimacy_robustness}
+
+\begin{figure}[!htbp]
+\centering
+\BeginAccSupp{method=escape,ActualText={Potential cases face filing and admission. The review process can involve emergency action and merits review together. Subsequent responses affect later state and outcomes.}}
+\resizebox{.95\linewidth}{!}{\input{figures/model_flow}}
+\EndAccSupp{}
+\caption{Simplified paths through the simulator. The branches can overlap. The calculation includes screened cases and updates the court state after decisions. Drawn with AI-assisted code from the model specification.}
+\label{fig:flow}
+\Description{Screening, settlement, emergency action and merits review precede the calculation of outcomes.}
+\end{figure}
+
+Figure~\ref{fig:flow} places emergency action before the final disposition. The generator allows a preliminary merits decision to constrain the current-like stay rule before that disposition. It does not simulate an unresolved case returning months later.
+
+\clearpage
+\subsection{Procedure and institutional response}
+
+Figure~\ref{fig:profile} displays the irregularity and risk indices alongside the process legitimacy proxy. Figure~\ref{fig:tradeoff} plots two of the measures that enter the broader summaries. The current-like design has conflict 0.511 and process legitimacy 0.345. The terms and written packages nearly coincide at (0.473, 0.491) and (0.474, 0.491). Smaller markers separate them. No axis measures responses in a survey.
+
+\begin{figure}[!htbp]
+\centering
+\BeginAccSupp{method=escape,ActualText={Compared with the current-like design the written automatic and restraint packages have lower irregularity and emergency legitimacy risk and higher process legitimacy.}}
+\resizebox{.74\linewidth}{!}{\input{figures/emergency_profile}}
+\EndAccSupp{}
+\caption{Three indices by design. Within each group, the bars show irregularity, emergency legitimacy risk and process legitimacy in descending vertical order. AI-assisted code plots campaign means.}
+\label{fig:profile}
+\Description{The current-like design has the largest irregularity score in this group.}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\BeginAccSupp{method=escape,ActualText={Current-like is higher on conflict and lower on process legitimacy than the three emergency packages. Nearby designs can overlap in this projection.}}
+\resizebox{.74\linewidth}{!}{\input{figures/conflict_confidence_tradeoff}}
+\EndAccSupp{}
+\caption{Conflict and process legitimacy in the same campaign. Darker gray indicates more irregularity. Red identifies the comparator. AI-assisted code plots simulated values.}
+\label{fig:tradeoff}
+\Description{The restraint and automatic packages have higher process legitimacy than the current-like court.}
+\end{figure}
+
+\clearpage
+\subsection{Claimant coding and parameter variation}
+
+Figure~\ref{fig:domains} uses the original, asymmetric claimant coding. The main article shows that replacing this choice with equal credit for operative stays can reverse the written-rule difference. This figure records the older convention to permit inspection of the campaign, without attributing a policy effect to a domain.
+
+\begin{figure}[!htbp]
+\centering
+\BeginAccSupp{method=escape,ActualText={The current-like row is zero by construction. Six columns compare claimant credit in rights structural election executive administrative and economic cases using the original shadow-stay definition.}}
+\resizebox{\linewidth}{!}{\input{figures/domain_claimant_success}}
+\EndAccSupp{}
+\caption{Claimant credit minus the current-like level by domain. Each number gives the signed difference. AI-assisted code plots the original campaign coding.}
+\label{fig:domains}
+\Description{Domain-specific differences show variation masked by a single composite.}
+\end{figure}
+
+Table~\ref{tab:uncertainty-bands} compares the directional campaign mean with the 5th, 50th and 95th percentiles across fourteen named profiles. I use 40 runs of 48 matters per profile. Profiles contribute one observation each, independent of their descriptive prior weights.
+
+\input{tables/uncertainty_bands}
+
+\clearpage
+\subsection{Sensitivity to the generated world}
+
+The older sampled-prior exercise varies polarization, appointment capture, public pressure, the emergency share, candidate pool size and legislative inputs. Table~\ref{tab:sampled-prior-uncertainty} gives 5th, 50th and 95th percentiles across 32 draws, each using 24 runs of 48 matters. The named and sampled profiles both start from seed 20260501. The spread includes changes in the world as well as random error. It has no interpretation as a confidence interval for actual institutions.
+
+\input{tables/sampled_prior_uncertainty}
+
+Table~\ref{tab:sensitivity-drivers} returns to selected named profiles. Each pair contains the first two designs in the original ordering by directional score. The paper's main comparisons do not select courts by their ranks in this exercise.
+
+\input{tables/sensitivity_drivers}
+
+\clearpage
+\section{Calibration and evidence boundaries}
+
+Table~\ref{tab:calibration-guardrails} reports selected range checks. Table~\ref{tab:calibration-classification} gives the counts by the program's original use categories. The label strict validation denotes a closer denominator match in this classification. It provides no out-of-sample test. Seven checks use the internal fallback ranges because the observed and generated quantities differ. They include an appointment comparison that had used emergency disagreement as a proxy for partisan alignment.
+
+\input{tables/calibration_guardrails}
+\input{tables/calibration_classification}
+
+The legacy CSV column \texttt{observed} contains the simulated quantity. No source median is defined on an internal range with zero observations. Table~\ref{tab:calibration-quality} makes the gaps explicit. A design that falls within a range has passed a consistency check. No coefficient was estimated by minimizing those gaps.
+
+\input{tables/calibration_quality}
+
+\subsection{Measurement and the path to review}
+
+Table~\ref{tab:parameter-justification} distinguishes broad sources of assumptions from the sensitivity checks performed. Table~\ref{tab:pathway-validation} locates the populations that make direct comparisons difficult. For example, the grant rate among simulated procedures includes intermediate responses and application-only stages. A historical noncapital application denominator has a different composition even if both columns carry a grant label.
+
+\input{tables/parameter_justification}
+\input{tables/pathway_validation}
+
+\subsection{Metric crosswalk and coverage priorities}
+
+Table~\ref{tab:metric-semantics} documents selected field meanings. The source field called \texttt{emergencyOrderRate} counts grants per application. Its simulation namesake counts procedures per matter. The field called \texttt{shadowDocketAbuse} records visible disagreement in one input series and process irregularity in generated output. The versioned crosswalk gives the definitions and permissible uses. No historical application count is a target for the disruption score.
+
+\input{tables/metric_semantics}
+
+Table~\ref{tab:benchmark-readiness} identifies missing comparisons in the dashboard. A source can document a decision without establishing the universe of disputes in which the same decision could have arisen. In particular, linking more orders cannot by itself measure failures to comply.
+
+\input{tables/benchmark_readiness}
+
+\subsection{Separate evidence collections}
+
+Table~\ref{tab:certiorari-multi-term} concerns petitions for certiorari. I distinguish the 30 invitations to the Solicitor General in the two term cohorts from the separate 40-petition pilot. A docket entry recording a brief does not disclose its recommendation. I use no inferred recommendations as predictors.
+
+\input{tables/certiorari_multi_term}
+
+In the separate environmental collection, 191 published citation-linked documents refer to five decisions. The frozen extraction has usable text for 115. Of those, six have automated directional flags and 109 have citation-only labels. The remaining 76 documents lack usable text. The 65 applicability cells do not enumerate every opportunity to use a precedent. Recovering text would reduce one kind of missingness. Selection on citation and publication would remain.
+
+The enriched 16-document packet includes all six flagged documents and two citation-only documents for each decision. It awaits two independent readers and a distinct adjudicator. No coding reliability or interpretation claim follows from an empty return sheet. A separate inventory of five purposively selected agency responses contains four classified as compliant and one as narrowly compliant in the source. Those counts describe a selected collection. The source locators and the official actions are in the claim table and the corresponding event file. Neither collection estimates a population compliance rate or supplies emergency follow-up labels.
+
+\section{What the docket audit can support}
+
+The development frame uses the frozen version 3.0 actions marked as both emergency applications and full-Court actions in the 2023 and 2024 Terms. I retain the source term, record identifier and order code. Of 241 actions, 240 have a same-date entry on the matched history. For No. 23A878, the source row associated with No. 23-7136 is dated April 2, 2024, before the April 3 submission and April 4 denial. A matching date alone cannot establish a disposition. The inventory records 55 histories with a refiling and 14 matters with two rows. No. 23A243 accounts for two source grant rows in a single application.
+
+\subsection{Illustrations for independent reading}
+
+On March 4, 2024, a Circuit Justice entered an administrative stay in \href{https://www.supremecourt.gov/docket/docketfiles/html/public/23A814.html}{No. 23A814}. Further orders on March 12 and 18 extended the hold. On March 19 the Court denied relief and vacated the administrative order. The date difference is 15 days. The final denial alone misses that interval. Attached concurrences and dissents supply views of individual Justices. I code a separate indicator for reasons supplied by the Court.
+
+A second example illustrates scope. In \href{https://www.supremecourt.gov/docket/docketfiles/html/public/24A164.html}{No. 24A164}, the August 22, 2024 stay was limited to a provision of the challenged law. I would follow the affected provision separately. In \href{https://www.supremecourt.gov/docket/docketfiles/html/public/25A312.html}{No. 25A312}, the October 1, 2025 deferral to argument on the application leaves the substantive request open at that date. I do not start the follow-up clock at that deferral.
+
+The source register separates contemporaneous events from retrospective accounts. The procedural examples are worked checks of the definitions. They precede independent review and cannot be used as verified outcomes. The model represents neither individual administrative holds nor partial orders, renewed motions, superseding decrees or the time between orders.
+
+\subsection{Sampling, follow-up and identification}
+
+The proposed design takes the 30 source-grant matters with certainty. For injunction, stay and vacatur strata, respectively, the fractions among other matters are $2/15$, $12/79$ and $1/2$ for the 2023 Term, and $1/4$, $13/90$ and $1/7$ for the 2024 Term. A frozen hash rank fixes selection within each stratum. Treating ranks as exchangeable gives these nominal inclusion probabilities. Missing records do not warrant substitution. No sampled comparison between grants and denials identifies a causal effect.
+
+For availability $y_i$ and inverse inclusion weights $w_i$, I report $p=\sum w_i y_i/\sum w_i$. With $G$ provisional litigation groups, the working variance is
+\[
+ \frac{G}{G-1}\frac{\sum_g\left(\sum_{i\in g} w_i(y_i-p)\right)^2}{(\sum_i w_i)^2}.
+\]
+This calculation describes variation across groups. Sparse sampling and a census stratum preclude a design-based interpretation of the interval. I find links to the main application in 30 of 30 source-grant matters and 29 of 30 others. Separate lower-court links appear in nine and seven. An application may contain several lower orders within its own PDF. Document counts, links, usable text and adjudicated status are different stages of coverage.
+
+Before coding, the proposed reader must settle scope, the day-zero definition and eligibility. I would link each request to its originating litigation, follow the operative order from effective date to termination, and split intervals at a change of scope. For an eligible binary outcome with confirmed positive weight $Y$, unknown weight $U$ and total weight $W$, the bounds are $[Y/W,(Y+U)/W]$. No complete horizon labels have been approved. A missing source leaves the outcome unknown.
+
+The prior inspection of Nos. 24A1059 and 25A326 concerns one underlying dispute. They belong in development. The later August--September 2026 filing window was set aside before model fitting. Two order indexes and three boundary pages have already been examined. Any later test must document exposure, remove overlapping litigation and freeze the information available at the filing date. For a verified binary initial-relief forecast, the protocol defines a training-period rate by request class and a pooled fallback. Paired Brier loss would compare predictions on the same cases by dispute. A forecast of a subsequent legal change needs a distinct model and a new information cutoff. Neither evaluation is available here.
+
+\section{Reproduction and research assistance}
+
+The anonymous supplement archive contains the source, hashes, input definitions and rebuild commands. The paired experiment uses the frozen legislative profile \path{simulation-campaign-v21-paper.csv}. The version manifest binds that input to the historical campaigns, and the outcome crosswalk distinguishes the current definitions. The numerical ledger retains a one-based record number after the header in each referenced CSV. The historical comparison lacks block-level intervals. Its seed checks and the new paired intervals answer different precision questions.
+
+\begin{description}
+\item[Replay.] The Java 21 and Python workflow reconstructs each historical source tree locally, checks its hash, and compares outputs with reference digests. The two archived programs have distinct grant semantics.
+\item[Paired study.] The generator emits block totals for the original histories and for each behavioral rerun. The reduction script produces the grid, paired estimates and duration and charge thresholds. The eight environments share a replication index within each seed. Different courts evolve separately.
+\item[Evidence.] The offline builder verifies the frozen queue, sample and evidence inventory. A fresh live retrieval is a new snapshot. The archive omits unredacted court records, credentials, human returns and restricted caches.
+\end{description}
+
+\subsection{Role of AI tools}
+
+OpenAI ChatGPT Deep Research and Codex assisted with earlier evidence organization, extraction, programming, writing and review from May through September 2026. Codex assisted with the December 3 exploratory analysis and the December 27--28 revision. The latter used a GPT-6 family system through Codex. The retained records do not establish an exact release identifier for every interaction. No special training step is needed to reproduce the reported numbers.
+
+The principal instructions were to trace the grant flag, separate relief from acceleration, reproduce the old comparison, match the generated worlds, vary each direct weight, identify counterexamples, check public sources and draft the paper and replication materials. The analysis specification and versioned scripts document these instructions in executable detail. OpenAI tools assisted with the drafting of substantial parts of the text and with code that generates the figures. The plotted marks come from numerical data and the flow diagram from program logic.
+
+Source materials included project code, generated outputs, public docket entries, linked orders, article text or abstracts and bibliographic metadata. The package supplies original calculations, identifiers and short factual descriptions. Public access alone confers no general redistribution right. An author must confirm source permissions and the accountability and disclosure statements before submission. No AI output is counted as a human review, an independent adjudication or an observed legal outcome.
 \end{document}

@@ -311,10 +311,10 @@ def main() -> None:
         ),
         "files": entries,
         "notes": [
-            "Run make test and make paper before packaging.",
+            "Rebuild from the extracted root with make test campaign-v0 campaign-v1 campaign-v2 diagnostics emergency-replay expert-review-check paper-strict-check. See REPLICATION.md.",
             "The archive includes normalized calibration inputs, generated reports, paper source, generated figure/table fragments, standalone figure exports, Java source, tests, and replication documentation.",
             "This archive supports analytic reproduction from frozen normalized outputs; it does not by itself reproduce network source acquisition.",
-            "Raw third-party source archives are intentionally not included. The environmental source-snapshot builder is included, and its optional archive is deposited separately when redistribution review permits.",
+            "Raw third-party source archives are intentionally not included. The environmental source-snapshot builder is included, and any separate acquisition snapshot requires rights clearance and author approval before deposit.",
             "gitCommit identifies HEAD only. gitDirty, gitStatusEntryCount, gitStatusSha256, and packageTreeSha256 disclose the packaged working-tree state.",
         ],
     }

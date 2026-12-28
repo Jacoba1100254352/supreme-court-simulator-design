@@ -1,15 +1,29 @@
 # Supreme Court Simulator Design
 
-This is the earlier Supreme Court and constitutional-review design workspace. Its current manuscript is titled "Emergency Review and Constitutional Court Design by Simulation" and uses Supreme Court emergency-review evidence as a calibration anchor for broader constitutional-court design comparisons. It remains distinct from the separate `Constitutional Review Simulator` repository unless the two projects are explicitly consolidated.
+[**Emergency Relief at the U.S. Supreme Court: Which Simulated Benefits Survive Changes in Scoring?**](paper/emergency-review-constitutional-court-design.pdf)
 
-The project follows the campaign/scenario/report style of the adjacent congressional simulator while keeping the source tree independent.
+This study asks which benefits of three U.S. Supreme Court emergency rules survive changes in a simulation's scoring formula. The courts, votes and disputes in the experiment are generated. A separate [docket audit and proposed protocol](docs/emergency-followup-protocol-v1.md) evaluate what can be measured in public records.
 
-The simulator evaluates court designs across generated constitutional cases and, optionally, imports legislative campaign outputs as docket inputs. Imported legislative metrics are summarized into a `LegislativeOutputProfile`, which affects case quality, rights risk, weak-mandate disputes, emergency pressure, and constitutional conflict.
+| Rule change on the current-like court | Full credits | Direct credits removed |
+| --- | ---: | ---: |
+| Written rule | −0.0753 | −0.0251 |
+| Automatic merits review | −0.1435 | −0.0354 |
+| No interim relief | −0.1539 | −0.0717 |
+| Writing alone | −0.0392 | −0.0011 |
+
+Entries are differences in mean disruption per generated matter. Both columns rerun behavior. Each arm uses 299,520 matched matters across eight environments. The [estimate ledger](paper/emergency-estimates.csv) includes paired Monte Carlo intervals. The earlier positive automatic-review estimate at zero direct credits belongs to a version that counted scheduling as relief. See the [replay](docs/emergency-version-audit.md) and [remaining penalties](docs/emergency-paired-study.md). These index changes cannot estimate the effect of actual Court orders.
+
+- Read the [editable article](paper/emergency-review-constitutional-court-design.tex), [technical supplement](paper/technical-supplement.pdf), [claim table](paper/source-audit.csv) and [literature comparison](docs/emergency-literature-search.md).
+- Reproduce the [paired analysis](docs/emergency-analysis-plan-v1.md) with `make paired-emergency` or run `make replication-check` for both extracted archives. [Rebuild instructions](REPLICATION.md) distinguish the separate 27-design campaign and historical versions.
+- Review the [outcome definitions for Cumulative](docs/cumulative-emergency-v1.md) and the [submission checklist](docs/jlc-submission-checklist.md).
+
+The project shares data with the legislative simulator through frozen CSV files. It has its own source tree and research question.
 
 ## Requirements
 
-- Java 21 or newer
-- `make`
+- Java 21 or newer and `make`
+- Python 3.10 or newer for diagnostics and tests
+- TeX Live with `latexmk` and Poppler for the paper and archive checks
 
 There are no external Java dependencies.
 
@@ -39,9 +53,9 @@ Build the paper:
 make paper
 ```
 
-This also regenerates the paper's LaTeX figure and table fragments from the current v2 campaign, verifies report manifests and substantive data invariants, checks claim-to-source traceability, exports standalone figure files, runs a local JLC-format check, and checks the final LaTeX log for unresolved references or citations.
+This regenerates the paired and campaign exhibits from saved outputs, checks source links and data invariants, and builds the anonymous PDF.
 
-It builds both the main manuscript and `paper/technical-supplement.pdf`. The supplement preserves detailed priority scores, pipeline diagnostics, interpretation rules, and model weights as Tables S1-S4. The 10,000-word gate counts all whitespace-delimited text extracted from the rendered main PDF, including tables, captions, numbers, and references. The source-prose estimate is not a submission-length check. Human methods review and journal approval remain separate.
+The technical supplement contains the historical replay, paired robustness checks, additional campaign results, definitions and evidence boundaries.
 
 Run stricter submission checks and build the non-anonymous title page:
 
@@ -81,7 +95,7 @@ Run the diagnostic suite:
 make diagnostics
 ```
 
-The suite writes source-backed historical calibration guardrails, seed-robustness bands, parameter-sweep uncertainty bands, mechanism ablations, a focused adversarial-manipulation stress campaign, and a multi-family legislative-import comparison. Paper-facing diagnostic targets use `PAPER_ARGS` by default so regenerated reports match the manuscript manifests.
+The suite rebuilds the paired experiment, calibration checks, seed and prior sensitivity, historical design-pair comparisons, legislative fixture comparisons, manipulation stresses and validation dashboards.
 
 Run the parameter sweep only:
 
@@ -133,12 +147,12 @@ Emergency applications are first-class objects with applicant/respondent type, a
 
 The repeated-case state now includes repeat-player learning, emergency-incentive learning, and compliance learning. These synthetic channels update across decisions and then affect later emergency routing, settlement, forum shopping, noncompliance, and conflict. Reported learning metrics are derived diagnostics, not empirical validation claims.
 
-The headline metrics are legal stability, rights protection, partisan alignment, emergency-process irregularity, legitimacy, reversal rate, constitutional-conflict index, and democratic responsiveness. Direct outputs such as rights-claimant success, domain-specific claimant success, doctrinal depth, remedial breadth, fragmentation, lower-court compliance, precedent durability, government noncompliance, recusal incentive pressure, emergency downstream effects, elite acceptance, and the modeled public-legitimacy proxy are kept separate from derived directional indices. Pipeline diagnostics including lower-court resistance, forum shopping, enforcement capacity, and emergency opportunism are reported as scenario-mediated values rather than raw filed-world constants.
+The paper’s primary outcome is mean disruption per generated matter. The broad campaign also reports rights protection, legal stability, claimant credit, lower-court response, legitimacy, noncompliance, conflict and cost. Several calculations reuse the same rule indicators. See the grant-consumer audit before interpreting a composite.
 
 ## Current Reports
 
 - `reports/constitutional-review-campaign-v2.csv` and `.md`: full v2 campaign.
-- `reports/calibration-baseline.csv` and `.md`: empirical calibration guardrails computed from normalized source observations.
+- `reports/calibration-baseline.csv` and `.md`: comparison of simulated values with source ranges or internal bounds. Empty source medians indicate no source observations.
 - `reports/calibration-source-ranges-v4.csv` and `.md`: generated appendix of source ranges by metric.
 - `reports/seed-robustness-v2.csv` and `.md`: weighted v2 campaign sensitivity across deterministic seed offsets.
 - `reports/mechanism-ablation-v2.csv` and `.md`: pairwise institutional mechanism comparisons.
@@ -195,16 +209,6 @@ Regenerate normalized calibration rows from raw SCDB and shadow-docket archives 
 
 Frozen legislative-output fixtures live in `data/external/legislative/` with provenance in `data/external/legislative/source-provenance.csv`. These CSVs are imported as data only; this project does not depend on the Congress simulator source tree.
 
-## Paper
+## Paper and review
 
-The LaTeX manuscript lives at `paper/emergency-review-constitutional-court-design.tex`. It is intentionally framed as a model-and-design paper, not a claim that the specified mechanisms are empirically validated.
-
-The current venue target is Journal of Law and Courts, with CELS 2026 as the near-term conference target. The manuscript is anonymous by default, uses the Cambridge/JLC `cup-journal` template path with `journal=jlc` when the official class is available, and otherwise builds locally as an author-date review copy. `make paper-jlc-template-check` is available for an official-template environment and intentionally fails on TeX installations that do not provide `cup-journal.cls`. Submission-prep notes live in `docs/submission-readiness.md`; reproduction notes live in `REPLICATION.md`.
-
-The paper now centers the emergency-review claim and includes generated figures for domain-specific claimant success, process-legitimacy/conflict tradeoffs, and emergency-review profiles, plus generated selected-results, emergency-walkthrough, mechanical-versus-diagnostic, multi-objective score, litigation-pipeline diagnostics, calibration, calibration-classification, pathway denominator, metric-semantics, benchmark-readiness, sensitivity-driver, uncertainty, and mechanism-level contrast tables. `make paper-figure-files` exports standalone PDF/PNG figure files for journal production. `paper/source-audit.csv` maps material claims to source-code, report, data, manuscript, or literature anchors. Venue-fit notes also explain why JLC is preferred over the ACM route used by the adjacent Congress Institutional Simulator.
-
-Use `make replication-check` before submission. It rebuilds tests, campaigns, diagnostics, validation dashboards, the strict paper checks, and the replication/submission packages. It then extracts the delivered replication ZIP, reruns the analytic workflow, and verifies byte equality for the frozen report CSVs and manuscript figure/table TeX fragments.
-
-Use `make expert-review-packet` to prepare separate independent-reader and coordinator ZIPs, source-linked case cards, blank return forms, and generated evidence priorities. Start with `docs/expert-legal-coding-protocol.md` and `reports/review-data-quality-v1.md`. The semantic coverage audit distinguishes populated placeholders from substantive codes for both petition terms: `brief filed` is not an SG recommendation. Human legal review and methods signoff remain pending. Return files must be stored separately from generated templates under ignored private storage.
-
-Use `docs/jlc-submission-checklist.md` as the final pre-submission checklist.
+The [paper guide](paper/README.md) describes the files and release boundaries. The [methods review request](docs/external-methods-review-request.md), [legal protocol](docs/expert-legal-coding-protocol.md) and [emergency follow-up protocol](docs/emergency-followup-protocol-v1.md) serve different reviews. A prepared packet does not establish independent review or author approval.
