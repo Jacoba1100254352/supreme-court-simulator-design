@@ -231,6 +231,18 @@ def outcome_reports(out, pooled, by_env, weights):
            int(sum(by_env[e]["current", FULL]["requests"]))) for e, w in weights.items()])
 
 
+def penalty_threshold(intercepts, slopes, target, maximum):
+    """Fixed histories only. Compute the root and its paired delta-method uncertainty."""
+    a, b = fmean(intercepts), fmean(slopes)
+    if not b:
+        return "flat", "", "", "", ""
+    root = (target - a) / b
+    if not 0 <= root <= maximum:
+        return "outside", "", "", "", ""
+    influence = [-(x + root*y - target) / b for x, y in zip(intercepts, slopes, strict=True)]
+    return "within", *interval(root, influence)
+
+
 def accounting(out, scores, pooled):
     # Exploratory fixed-path decomposition. Without discounts or later events, the largest
     # possible raw score is .56+.12+.18+.06=.92, so these two subtractions are exact.
@@ -256,6 +268,20 @@ def accounting(out, scores, pooled):
     rows = [(arm, name, *paired(series["current"][name], values))
             for arm in ARMS[1:] for name, values in series[arm].items()]
     save(out, "accounting", ("arm", "component", *HEADER), rows)
+    # Additional, exploratory thresholds. First vary the shadow-stage penalty with the
+    # relief increment still present. Then vary relief alone with no shadow-stage term.
+    thresholds = []
+    for arm in PRIMARY:
+        for varied, intercept, maximum in [
+                ("shadowSurcharge", "withoutLaterOrShadow", .18),
+                ("grantIncrement", "pressureAndIncidence", .16)]:
+            a = subtract(series[arm][intercept], series["current"][intercept])
+            b = [v / maximum for v in subtract(series[arm][varied], series["current"][varied])]
+            for target in (-.010, 0., .010):
+                thresholds.append((arm, varied, maximum, target, fmean(a), fmean(b),
+                                   *penalty_threshold(a, b, target, maximum)))
+    save(out, "penalty-thresholds", ("arm", "varied", "maximum", "target", "intercept", "slope",
+                                     "location", "penalty", "mc_se", "lower95", "upper95"), thresholds)
 
 
 def main():

@@ -63,3 +63,24 @@ class EmergencyStudyTests(unittest.TestCase):
         self.assertGreater(values["written_rule", "reliefOnly"], 0)
         self.assertEqual(values["automatic_rule", "relief"], values["automatic_rule", "affirmed"])
         self.assertEqual(values["automatic_rule", "reversed"], 0)
+
+    def test_fixed_history_penalty_thresholds(self):
+        self.assertEqual(study.penalty_threshold([1, 1], [0, 0], 0, .18)[0], "flat")
+        self.assertEqual(study.penalty_threshold([1, 1], [-1, -1], 0, .18)[0], "outside")
+        # Correlated intercepts and slopes have a deterministic root in both blocks.
+        status, root, se, *_ = study.penalty_threshold([.1, .2], [-1, -2], 0, .18)
+        self.assertEqual(status, "within")
+        self.assertAlmostEqual(root, .1)
+        self.assertAlmostEqual(se, 0.)
+        accounting = {(r["arm"], r["component"]): float(r["difference"]) for r in rows("accounting")}
+        for r in rows("penalty-thresholds"):
+            a, b, bound = map(float, [r["intercept"], r["slope"], r["maximum"]])
+            end = "withoutLater" if r["varied"] == "shadowSurcharge" else "withoutLaterOrShadow"
+            self.assertAlmostEqual(a + b * bound, accounting[r["arm"], end], places=8)
+            if r["location"] == "within":
+                root = float(r["penalty"])
+                self.assertLessEqual(0., root)
+                self.assertLessEqual(root, bound)
+                self.assertAlmostEqual(a + b * root, float(r["target"]), places=8)
+            else:
+                self.assertFalse(r["penalty"])
