@@ -4,7 +4,7 @@ The [article](paper/emergency-review-constitutional-court-design.tex) compares U
 
 ## Requirements
 
-Use a JDK with `javac` (21 tested), Python 3.10 or newer, `make`, TeX Live with `latexmk`, pdfLaTeX and TikZ, and Poppler with `pdftotext` and `pdftoppm`. Estimation uses the Java and Python standard libraries. The anonymous review build includes a bibliography rendered from the BibTeX entries. An optional publisher-class build also needs the Cambridge class, logo, fonts, Biber and Chicago author-date packages. The class and logo are not redistributed here.
+Use a JDK with `javac` (21 tested), Python 3.10 or newer, `make`, TeX Live with `latexmk`, pdfLaTeX and TikZ, and Poppler with `pdfinfo`, `pdftotext` and `pdftoppm`. Estimation uses the Java and Python standard libraries. The anonymous review build includes a bibliography rendered from the BibTeX entries. An optional publisher-class build also needs the Cambridge class, logo, fonts, Biber and Chicago author-date packages. The class and logo are not redistributed here.
 
 ## From an extracted archive
 
@@ -64,6 +64,7 @@ The target rebuilds the paper and writes:
 - `dist/constitutional-review-anonymous-manuscript.zip`
 - `dist/constitutional-review-anonymous-supplement.zip`
 - `dist/anonymous-submission-manifest.json`
+- `dist/emergency-methods-review-v1.zip`, with the request, 12 supporting files and the combined anonymous archive. The checker verifies each reading copy and the nested archive byte for byte. Prepare this packet for the methods reader only. Obtain authorization before distribution.
 
 The anonymous archives include a manuscript-only upload package and a separate anonymous supplement package. The combined archive includes the anonymous manuscript, simulator source, normalized calibration inputs, frozen legislative-output fixtures, generated reports, paper source, generated figure/table fragments, standalone figure exports, paper scripts, documentation, `paper/source-audit.csv`, and manifest hashes. It excludes author-identifying citation metadata, public repository metadata, raw third-party source archives, build directories, class files, and non-anonymous author metadata. A package scan fails if author strings, local home-directory paths, or GitHub repository URLs remain in the staged files.
 

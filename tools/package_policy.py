@@ -11,6 +11,25 @@ EXCLUDED_PARTS = {".git", ".idea", "dist", "out", "build", "__pycache__", ".dire
 PRIVATE_NAMES = {".envrc", ".secrets", ".npmrc", ".netrc", ".pypirc", "id_rsa", "id_ed25519", "credentials.local"}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p8", ".p12", ".pfx", ".jks", ".keystore", ".mobileprovision"}
 
+# These are reading copies from the already blinded archive. The full archive
+# stays available inside the packet for verification of any other evidence.
+METHODS_FILES = (
+    "docs/external-methods-review-request.md",
+    "paper/emergency-review-constitutional-court-design.pdf",
+    "paper/technical-supplement.pdf",
+    "paper/source-audit.csv",
+    "paper/emergency-estimates.csv",
+    "REPLICATION.md",
+    "docs/emergency-analysis-plan-v1.md",
+    "docs/emergency-version-audit.md",
+    "docs/emergency-paired-study.md",
+    "docs/emergency-literature-search.md",
+    "docs/emergency-followup-protocol-v1.md",
+    "docs/evidence-acquisition-priorities.md",
+    "reports/review-data-quality-v1.md",
+)
+METHODS_ARCHIVE = "emergency-methods-review-v1.zip"
+
 
 def write_transformed_utf8(source: Path, destination: Path, transform: Callable[[str], str]) -> None:
     """Apply intentional redactions without normalizing frozen source newlines."""

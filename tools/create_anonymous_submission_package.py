@@ -11,7 +11,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from package_policy import check_review_pdf, skip_source, write_transformed_utf8
+from package_policy import METHODS_ARCHIVE, METHODS_FILES, check_review_pdf, skip_source, write_transformed_utf8
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -434,6 +434,14 @@ def write_zip(archive_path: Path, files: list[Path], manifest_name: str, manifes
         archive.writestr(info, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
 
+def write_methods_packet() -> None:
+    """Prepare the request and reading copies only from the combined anonymous tree."""
+    with zipfile.ZipFile(ARCHIVE) as source, zipfile.ZipFile(DIST / METHODS_ARCHIVE, "w") as packet:
+        for name in (*METHODS_FILES, ARCHIVE.name):
+            payload = ARCHIVE.read_bytes() if name == ARCHIVE.name else source.read(name)
+            packet.writestr(zipfile.ZipInfo(name), payload, compress_type=zipfile.ZIP_DEFLATED)
+
+
 def main() -> None:
     if STAGING.exists():
         shutil.rmtree(STAGING)
@@ -465,6 +473,8 @@ def main() -> None:
     write_zip(ARCHIVE, copied, "anonymous-submission-manifest.json", manifest)
     write_zip(MANUSCRIPT_ARCHIVE, manuscript_files, "anonymous-manuscript-manifest.json", manuscript_manifest)
     write_zip(SUPPLEMENT_ARCHIVE, supplement_files, "anonymous-supplement-manifest.json", supplement_manifest)
+    write_methods_packet()
+    print(f"Wrote dist/{METHODS_ARCHIVE}")
     print(f"Wrote {ARCHIVE.relative_to(ROOT)}")
     print(f"Wrote {MANUSCRIPT_ARCHIVE.relative_to(ROOT)}")
     print(f"Wrote {SUPPLEMENT_ARCHIVE.relative_to(ROOT)}")

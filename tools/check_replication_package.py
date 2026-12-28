@@ -11,7 +11,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from package_policy import validate_member_name
+from package_policy import METHODS_ARCHIVE, METHODS_FILES, validate_member_name
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -246,6 +246,19 @@ def check_split_archives(combined: Path, manuscript: Path, supplement: Path) -> 
     print("Split anonymous upload packages reconstruct the tested combined tree.")
 
 
+def check_methods_packet(combined: Path, packet: Path) -> None:
+    """Ensure that readers get the verified archive and no additional files."""
+    with zipfile.ZipFile(combined) as source, zipfile.ZipFile(packet) as review:
+        if sorted(review.namelist()) != sorted((*METHODS_FILES, combined.name)):
+            raise SystemExit("Methods packet inventory differs from the specified file list")
+        if review.read(combined.name) != combined.read_bytes():
+            raise SystemExit("Methods packet does not contain the tested anonymous archive")
+        for name in METHODS_FILES:
+            if review.read(name) != source.read(name):
+                raise SystemExit(f"Methods reading copy differs from the tested archive: {name}")
+    print("Methods packet matches the combined anonymous archive and all reading copies.")
+
+
 def main() -> None:
     workspace_archive = ROOT / "dist" / "constitutional-review-replication.zip"
     if not workspace_archive.exists():
@@ -299,6 +312,7 @@ def main() -> None:
         ROOT / "dist" / "constitutional-review-anonymous-manuscript.zip",
         ROOT / "dist" / "constitutional-review-anonymous-supplement.zip",
     )
+    check_methods_packet(anonymous, ROOT / "dist" / METHODS_ARCHIVE)
 
 
 if __name__ == "__main__":

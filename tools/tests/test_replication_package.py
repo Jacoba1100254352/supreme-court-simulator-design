@@ -17,6 +17,24 @@ from package_policy import check_review_pdf, excluded_name, skip_source, write_t
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_methods_packet_must_contain_only_identical_anonymous_copies(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(check, "METHODS_FILES", ("review.pdf",)):
+            combined = Path(directory) / "combined.zip"
+            packet = Path(directory) / "methods.zip"
+            with zipfile.ZipFile(combined, "w") as archive:
+                archive.writestr("review.pdf", b"blinded")
+            for problem in (None, "reading", "nested", "extra"):
+                with zipfile.ZipFile(packet, "w") as archive:
+                    archive.writestr(combined.name, b"other" if problem == "nested" else combined.read_bytes())
+                    archive.writestr("review.pdf", b"other" if problem == "reading" else b"blinded")
+                    if problem == "extra":
+                        archive.writestr("unintended.txt", b"additional")
+                if problem is None:
+                    check.check_methods_packet(combined, packet)
+                else:
+                    with self.subTest(problem=problem), self.assertRaises(SystemExit):
+                        check.check_methods_packet(combined, packet)
+
     def test_decoded_review_pdf_fields_and_urls(self):
         clean = [b"Paper", b"Author:  \nPages: 2\n", b"https://example.org/article", b""]
         def check_fields(outputs):
