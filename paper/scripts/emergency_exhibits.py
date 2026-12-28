@@ -293,6 +293,38 @@ def build():
     for r in grid.values():
         if r["arm"] in RULES and r["mode"] == "feedback_gap" and r["setting"] == ZERO:
             note(r, "live minus fixed")
+    seeds = lookup(records("seed-estimates"), "arm", "setting", "mode", "seed")
+    seed_rows = []
+    for arm in RULES + ["writing_only"]:
+        row = [ARMS[arm]]
+        for setting in (FULL, ZERO):
+            vals = [seeds[arm, setting, "live", str(20260501 + 10000019 * k)] for k in range(13)]
+            other = sorted(vals[1:], key=lambda r: float(r["difference"]))
+            row.extend(cell(r, n=5) for r in (vals[0], other[0], other[-1]))
+        seed_rows.append(row)
+    write("seed_ranges", "seed-ranges", "First seed and the range across the other twelve seeds",
+          "Each of the three main contrasts is negative in every seed at both settings.",
+          ["Rule", "Full first", "Min.", "Max.", "Zero first", "Min.", "Max."], seed_rows,
+          "Live paired differences in mean disruption. Each seed contributes 60 blocks. "
+          "Each minimum and maximum excludes the first seed. Ranges describe seed variation.")
+
+    thresholds = []
+    penalties = lookup(records("penalty-thresholds"), "arm", "varied", "target")
+    for arm, varied in [(a, "shadowSurcharge") for a in RULES[:2]] + [(RULES[2], "grantIncrement")]:
+        for target in ("0.000000000", "-0.010000000"):
+            r = penalties[arm, varied, target]
+            value = ([cell(r, f) for f in ("penalty", "lower95", "upper95")] if r["location"] == "within"
+                     else ["Outside", "", ""])
+            thresholds.append([ARMS[arm], "Shadow" if varied == "shadowSurcharge" else "Relief",
+                               cell(r, "target", 3), *value])
+    write("penalty_roots", "penalty-roots", "Exploratory thresholds on the original event histories",
+          "The automatic difference reaches zero at a shadow surcharge of 0.0579. "
+          "No relief remains below zero throughout the examined relief charges.",
+          ["Rule", "Charge", "Target", "Threshold", "Lower", "Upper"], thresholds,
+          r"Thresholds solve for the charge at the target score difference, with paired 95\% Monte Carlo "
+          r"limits. I vary the shadow surcharge from 0 to 0.18 with a 0.16 relief charge, then vary "
+          r"the relief charge from 0 to 0.16 without the surcharge. Both omit all direct credits and later terms.")
+
     output[PAPER / "figures" / "score_credits.tex"] = score_plot(grid)
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer, lineterminator="\n")

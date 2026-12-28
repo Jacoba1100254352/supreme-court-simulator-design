@@ -109,7 +109,7 @@ def build():
                 and int(r["totalCases"]) == 5120, "Invalid rate, grant or denominator")
     studies = [REPORTS / f"emergency-{k}-v1.csv" for k in
                ("environments", "replications", "outcomes", "score-grid", "accounting", "thresholds",
-                "seed-estimates", "penalty-thresholds", "historical-replay", "coverage", "request-index")]
+                "seed-estimates", "penalty-thresholds", "duration-thresholds", "historical-replay", "coverage", "request-index")]
     env, reps, outcomes = map(rows, studies[:3])
     seeds = sorted({int(r["seed"]) for r in reps})
     matters = sum(int(x["matters"]) for x in env)

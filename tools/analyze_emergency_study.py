@@ -231,6 +231,28 @@ def outcome_reports(out, pooled, by_env, weights):
            int(sum(by_env[e]["current", FULL]["requests"]))) for e, w in weights.items()])
 
 
+def exposure_threshold(control, alternative, duration=7.0):
+    """Break-even days per alternative stay for equal days per eligible request."""
+    check(duration > 0 and list(control["requests"]) == list(alternative["requests"]),
+          "Exposure comparison requires positive duration and identical block eligibility")
+    control_relief, other_relief = control["requestRelief"], alternative["requestRelief"]
+    check(fsum(control_relief) > 0, "Baseline exposure must be positive")
+    if fsum(other_relief) == 0:
+        return "no_stays", "", "", "", ""
+    days, influences = rate([duration * n for n in control_relief], other_relief)
+    return "finite", *interval(days, influences)
+
+
+def exposure_report(out, pooled):
+    rows = []
+    for arm in PRIMARY:
+        control, other = pooled["current", FULL], pooled[arm, FULL]
+        rows.append((arm, FULL, 7, *exposure_threshold(control, other)))
+    save(out, "duration-thresholds",
+         ("arm", "setting", "currentDaysPerStay", "status", "equalizingDaysPerStay",
+          "mc_se", "lower95", "upper95"), rows)
+
+
 def penalty_threshold(intercepts, slopes, target, maximum):
     """Fixed histories only. Compute the root and its paired delta-method uncertainty."""
     a, b = fmean(intercepts), fmean(slopes)
@@ -296,6 +318,7 @@ def main():
     score_reports(args.reports, scores, pooled)
     outcome_reports(args.reports, pooled, by_env, weights)
     accounting(args.reports, scores, pooled)
+    exposure_report(args.reports, pooled)
 
 
 if __name__ == "__main__":

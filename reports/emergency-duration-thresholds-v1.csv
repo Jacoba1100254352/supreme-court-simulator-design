@@ -1,0 +1,4 @@
+arm,setting,currentDaysPerStay,status,equalizingDaysPerStay,mc_se,lower95,upper95
+written_rule,10_10_10,7,finite,6.928258968,0.016693202,6.895540292,6.960977644
+automatic_rule,10_10_10,7,finite,6.224463825,0.014063198,6.196899956,6.252027693
+restraint_rule,10_10_10,7,no_stays,,,,

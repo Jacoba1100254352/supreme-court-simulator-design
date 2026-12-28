@@ -64,6 +64,26 @@ class EmergencyStudyTests(unittest.TestCase):
         self.assertEqual(values["automatic_rule", "relief"], values["automatic_rule", "affirmed"])
         self.assertEqual(values["automatic_rule", "reversed"], 0)
 
+    def test_duration_uses_all_requests_and_paired_stays(self):
+        baseline = {"requests": [5, 10, 8], "requestRelief": [2, 3, 0]}
+        arm = {"requests": [5, 10, 8], "requestRelief": [4, 6, 0]}
+        status, *statistics = study.exposure_threshold(baseline, arm)
+        self.assertEqual(status, "finite")
+        for number, expected in zip(statistics, (3.5, 0, 3.5, 3.5), strict=True):
+            self.assertAlmostEqual(number, expected, places=12)
+        self.assertAlmostEqual(study.exposure_threshold(baseline, baseline)[1], 7, places=12)
+        self.assertEqual(study.exposure_threshold(baseline, dict(arm, requestRelief=[0]*3))[0], "no_stays")
+        by_arm = {r["arm"]: r for r in rows("outcomes") if r["environment"] == "weighted"
+                  and r["setting"] == study.FULL and r["outcome"] == "requestRelief"}
+        for result in rows("duration-thresholds"):
+            rate = by_arm[result["arm"]]
+            if result["status"] == "finite":
+                self.assertAlmostEqual(float(result["equalizingDaysPerStay"]) * float(rate["alternative"]),
+                                       7 * float(rate["control"]), places=7)
+            else:
+                self.assertEqual(float(rate["alternative"]), 0)
+                self.assertEqual(result["equalizingDaysPerStay"], "")
+
     def test_fixed_history_penalty_thresholds(self):
         self.assertEqual(study.penalty_threshold([1, 1], [0, 0], 0, .18)[0], "flat")
         self.assertEqual(study.penalty_threshold([1, 1], [-1, -1], 0, .18)[0], "outside")
