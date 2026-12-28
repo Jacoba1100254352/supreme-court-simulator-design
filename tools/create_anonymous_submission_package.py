@@ -11,7 +11,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from package_policy import skip_source, write_transformed_utf8
+from package_policy import check_review_pdf, skip_source, write_transformed_utf8
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -325,6 +325,8 @@ def scan_for_identifiers(files: list[Path]) -> None:
             problems.append(f"{relative}: forbidden identifying path component")
             continue
         data = path.read_bytes()
+        if path.suffix.casefold() == ".pdf":
+            check_review_pdf(path, FORBIDDEN_CONTENT)
         allowed_tokens = ALLOWED_CONTENT_BY_PATH.get(relative, set())
         for token in FORBIDDEN_CONTENT:
             if token in allowed_tokens:

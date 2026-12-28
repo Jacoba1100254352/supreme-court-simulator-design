@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,10 +13,26 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check_replication_package as check
-from package_policy import excluded_name, skip_source, write_transformed_utf8
+from package_policy import check_review_pdf, excluded_name, skip_source, write_transformed_utf8
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_decoded_review_pdf_fields_and_urls(self):
+        clean = [b"Paper", b"Author:  \nPages: 2\n", b"https://example.org/article", b""]
+        def check_fields(outputs):
+            results = [subprocess.CompletedProcess([], 0, stdout=entry) for entry in outputs]
+            with patch("package_policy.subprocess.run", side_effect=results):
+                check_review_pdf(Path("sample.pdf"), [b"PrivateName"])
+
+        check_fields(clean)
+        for index, value in [(0, b"\f"), (0, b"Privatename"), (1, b"Author: Dr. Example\n"),
+                             (2, b"https://example.org/Private%4Eame"), (2, b"file:///local"),
+                             (3, b"<creator>PRIVATENAME</creator>")]:
+            changed = clean.copy()
+            changed[index] = value
+            with self.subTest(index=index, value=value), self.assertRaises(SystemExit):
+                check_fields(changed)
+
     def make_archive(self, root, extra=None, corrupt=False, duplicate=False):
         payload = b"frozen analytic input\n"
         entries = [{"path": "data/input.csv", "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}]
@@ -41,7 +58,7 @@ class ArchiveTests(unittest.TestCase):
                     check.check_archive_contents(self.make_archive(root, **kwargs))
 
     def test_private_files_excluded_and_template_allowed(self):
-        for name in ["docs/.env", "data/.env.production", "data/raw/source.txt", "tools/key.pem", "docs/.netrc", "tools/__pycache__/x.pyc", "docs/credentials.local.json"]:
+        for name in ["docs/.env", "data/.env.production", "data/raw/source.txt", "tools/key.pem", "docs/.netrc", "tools/__pycache__/x.pyc", "docs/credentials.local.json", "docs/submission-readiness.md"]:
             self.assertTrue(excluded_name(name), name)
         self.assertFalse(excluded_name("docs/.env.example"))
         self.assertTrue(excluded_name("docs/submission-readiness.md"))

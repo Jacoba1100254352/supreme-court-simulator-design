@@ -392,6 +392,7 @@ def main() -> None:
         ("author-date fallback", "\\usepackage[authoryear,round]{natbib}"),
         ("hidden hyperlink borders", "\\hypersetup{hidelinks}"),
         ("U.S. scope", "Emergency Relief at the U.S. Supreme Court"),
+        ("double-spaced case notes", r"\setlength{\baselineskip}{\dimexpr\f@size pt*2\relax}"),
         ("theory section", r"\section{Why the evidence permits competing expectations}"),
         ("simulation section", r"\section{Design of the simulation}"),
         ("observed scope", r"\section{What can an application history establish?}"),

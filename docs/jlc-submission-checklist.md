@@ -1,62 +1,29 @@
-# Journal of Law and Courts Submission Checklist
+# Journal of Law and Courts submission checklist
 
-Use this checklist before uploading the anonymous manuscript package or sending the project for external methods review.
+Checked the [preparation instructions](https://www.cambridge.org/core/journals/journal-of-law-and-courts/information/author-instructions/preparing-your-materials) and [submission instructions](https://www.cambridge.org/core/journals/journal-of-law-and-courts/information/author-instructions/submitting-your-materials) on 28 December 2026. The [study status and rights record](emergency-submission-status.md) separates the revision, computation, evidence and outstanding author decisions.
 
-## Required Local Checks
+## Review files
 
-Run from the repository root:
+- [Anonymous article](../paper/emergency-review-constitutional-court-design.pdf) or `dist/constitutional-review-anonymous-manuscript.zip`. The journal accepts a PDF for review.
+- [Technical supplement](../paper/technical-supplement.pdf) including Tables S1 through S26 and Figures S1 through S4. Retain this evidence with the article. Use the supplement category for the file or the corresponding `dist/constitutional-review-anonymous-supplement.zip` if the journal requests supporting materials.
+- `dist/constitutional-review-anonymous-submission.zip` includes both parts for independent reproduction. The [abstract variants](../paper/abstract-variants.md) support the editor's form.
+- Enter confirmed author details, affiliation, corresponding contact and ORCID privately. Reserve the full replication archive, [title-page source](../paper/title-page.tex) in a full checkout and `paper/build/title-page.pdf` for nonblind use. The title page remains an author draft.
 
-```sh
-make test
-make paper-strict-check
-make anonymous-submission-package
-make expert-review-check
-```
+## Checks before transmitting anything
 
-If refreshed raw datasets are available, run this before the final strict check:
+Run `make replication-check` from a full checkout with the [frozen inputs](../REPLICATION.md). Verify the extracted full and anonymous runs, split archives, `make expert-review-check` and the signed-off declarations for the exact files being sent. A raw refresh produces a different study vintage.
 
-```sh
-make raw-source-refresh
-make diagnostics
-make paper-strict-check
-make anonymous-submission-package
-```
+- Keep the full rendered article under 10,000 words including exhibits, declarations and references. `make paper-strict-check` counts the built PDF. Use the source count only as an editing aid.
+- Use chronological Chicago 17 author-date citations, an alphabetical list of cited works and in-text or footnote case references. Check double spacing of footnotes, readable text, math symbols, page breaks and sequential exhibit numbers near first discussion.
+- Inspect all table headings, figure descriptions and the [separate figure files](../paper/figure-exports/descriptions.md). Preserve text alternatives and a readable grayscale version. Keep high-resolution figure files for acceptance.
+- Check the [claim table](../paper/source-audit.csv) against the [estimate ledger](../paper/emergency-estimates.csv). Retain units, paired uncertainty and all scoring qualifications.
+- Verify anonymization of the article, supplement, metadata and package. Confirm absence of identifying repository links and recorded reader identities. Public case names can remain. Public source availability may allow recognition even after redaction.
+- Inspect declarations of funding, interests, AI assistance, permissions and data availability before references. Verify the methods, captions, dates, versions available, source permissions and relevant instructions for AI-assisted work. The author is responsible for the research and the text.
+- With the class available, run `make paper-jlc-template-check` and compile the article with Biber. The journal's [template link](https://www.overleaf.com/latex/templates/cambridge-small-template-class-file/tcfpmdpjdybn) supplies the publisher route. The class check alone cannot establish visual compatibility.
 
-The anonymous package target rebuilds the manuscript, stages a blinded package, writes separate manuscript and supplement archives, sanitizes local paths and repository references, and fails if author-identifying strings remain.
+## Acceptance and rights
 
-## Upload Set for Anonymous Review
-
-- Anonymous manuscript PDF from `paper/emergency-review-constitutional-court-design.pdf` or manuscript archive `dist/constitutional-review-anonymous-manuscript.zip`.
-- Anonymous technical supplement `paper/technical-supplement.pdf`, containing Tables S1-S4. Supply it to the methods reader and use the journal's supplementary-material upload category when available; do not silently omit its detailed evidence.
-- Anonymous supplemental package, if requested during review: `dist/constitutional-review-anonymous-supplement.zip`.
-- Short abstract from `paper/abstract-variants.md`, edited to match the submission form.
-- Non-anonymous title-page metadata entered only in the journal submission system or uploaded separately if the system requests it outside peer-review files.
-
-Do not upload `dist/constitutional-review-replication.zip` as the anonymous supplement unless the journal explicitly permits author-identifying supplemental material during review.
-
-## JLC Formatting Items
-
-- Manuscript remains in anonymous mode in `paper/emergency-review-constitutional-court-design.tex`.
-- Cambridge/JLC path is present through the `cup-journal`/`journal=jlc` branch, with the local fallback used only for local builds.
-- Official-template environments should pass `make paper-jlc-template-check`; local TeX installations without `cup-journal.cls` are expected to fail that target.
-- Figures and tables appear near first reference in the manuscript.
-- Figure and table accessibility descriptions are present.
-- Data Availability Statement appears before the references.
-- Funding, competing-interest, and AI-assistance statements are present.
-- `paper/source-audit.csv` has checked anchors for material claims.
-- The rendered main PDF stays under the 10,000-word article ceiling checked by `paper/scripts/check_jlc_format.py --rendered-word-count`, including tables, captions, numbers, declarations and references. The pre-build source-prose estimate alone is insufficient.
-
-## Replication and Data Availability
-
-- Normalized calibration inputs are under `data/calibration/`.
-- Benchmark extraction schemas, templates, work queues, emergency docket-linkage extracts, paired certiorari cohorts, the 876-precedent aggregate lower-court treatment extract, the 191-event/65-cell environmental published-citation snapshot, its pending expert-review queue and five practical agency episodes, the HUDOC-EXEC monitoring extract, and implementation/compliance materials are included. The environmental slice supports descriptive citation presence and case-study composition only; it is not a behavioral guardrail.
-- `paper/scripts/verify_paper_artifacts.py` reconciles all 876 aggregate-precedent rows and reductions plus the environmental cohort's 191 unique published events, 65 applicability/citation-presence cells, 115 public-text contexts, corrected 5-applied/1-distinguished automated-candidate counts, nonrandom missingness audit, 16-row pending review queue, five structured Gurganus classifications, official-source hashes, normalized rows, summaries, manifest hashes, and package inclusion.
-- Source-provenance manifests are under `data/calibration/provenance-manifest.csv` and `data/external/legislative/source-provenance.csv`.
-- Frozen legislative-output fixtures are under `data/external/legislative/`.
-- Raw third-party archives remain outside git under `data/raw/calibration/` or another local path.
-- `dist/calibration-source-refresh-manifest.json` is regenerated when raw sources are refreshed.
-- Public repository and Dataverse identifiers are withheld in anonymous review materials.
-- Full non-anonymous replication materials are prepared with `make replication-package` only for acceptance-stage deposit or non-blind review.
+At submission the corresponding author must tell the editor about any required files that cannot be made public. Clarify any sharing restrictions or exemption before promising access. Prepare the JLC Dataverse record with sufficient material to reproduce the results upon acceptance, even if some materials use another repository. Unless the editor arranges otherwise, make the approved record public by final-file transmission and add its locator in a title-page footnote. Supply final nonblind editable source, separate figures and any required licenses. Obtain author authorization before submission, reviewer contact, or deposit.
 
 ## External Review Gate
 

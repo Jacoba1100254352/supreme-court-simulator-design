@@ -2,6 +2,9 @@
 
 from pathlib import Path, PurePosixPath
 from collections.abc import Callable
+import re
+import subprocess
+from urllib.parse import unquote
 
 
 EXCLUDED_PARTS = {".git", ".idea", "dist", "out", "build", "__pycache__", ".direnv", ".secrets", "credentials.local"}
@@ -13,6 +16,27 @@ def write_transformed_utf8(source: Path, destination: Path, transform: Callable[
     """Apply intentional redactions without normalizing frozen source newlines."""
     text = source.read_bytes().decode("utf-8")
     destination.write_bytes(transform(text).encode("utf-8"))
+
+
+def check_review_pdf(path: Path, forbidden: list[bytes]) -> None:
+    """Check visible text, document properties, XMP and hyperlink targets after decoding."""
+    def read(*command: str) -> str:
+        return subprocess.run(command, check=True, capture_output=True).stdout.decode("utf-8", "replace")
+
+    text = read("pdftotext", str(path), "-")
+    info = read("pdfinfo", str(path))
+    urls = read("pdfinfo", "-url", str(path))
+    xmp = read("pdfinfo", "-meta", str(path))
+    if not text.strip():
+        raise SystemExit(f"Empty or unreadable review PDF: {path.name}")
+    for author in re.findall(r"^Author:[ \t]*(.*)$", info, re.MULTILINE):
+        if author.strip().casefold() not in ("", "anonymous", "technical supplement"):
+            raise SystemExit(f"Identifying author property in review PDF: {path.name}")
+    decoded = unquote("\n".join((text, info, urls, xmp))).casefold()
+    if any(token.decode().casefold() in decoded for token in forbidden):
+        raise SystemExit(f"Identifying content in decoded review PDF: {path.name}")
+    if re.search(r"\b(?:file|mailto):", urls, re.I):
+        raise SystemExit(f"Local or personal link in review PDF: {path.name}")
 
 
 def excluded_name(name: str) -> bool:
