@@ -60,6 +60,8 @@ public final class MetricsAccumulator
 	private int asAppliedChallenges;
 	private int electionDisputes;
 	private int emergencyStayDockets;
+	private int stayDocketGrants;
+	private int stayDocketAccelerations;
 	private int executivePowerDisputes;
 	private int administrativeLawChallenges;
 	private int rightsClaims;
@@ -164,6 +166,10 @@ public final class MetricsAccumulator
 		invalidations += decision.invalidated() ? 1 : 0;
 		emergencyOrders += decision.emergencyOrder() ? 1 : 0;
 		emergencyGrants += decision.emergencyOrderDetail().granted() ? 1 : 0;
+		if (decision.docketType() == DocketType.EMERGENCY_STAY_APPLICATION) {
+			stayDocketGrants += decision.emergencyOrderDetail().granted() ? 1 : 0;
+			stayDocketAccelerations += decision.meritsAccelerated() ? 1 : 0;
+		}
 		shadowRelief += decision.shadowRelief() ? 1 : 0;
 		reasonedEmergencyOrders += decision.reasonedEmergencyOrder() ? 1 : 0;
 		temporaryStays += decision.temporaryStay() ? 1 : 0;
@@ -376,7 +382,7 @@ public final class MetricsAccumulator
 				facialChallenges / cases,
 				asAppliedChallenges / cases,
 				electionDisputes / cases,
-				emergencyStayDockets / cases,
+				new ScenarioReport.StayDocket(emergencyStayDockets, stayDocketGrants, stayDocketAccelerations),
 				executivePowerDisputes / cases,
 				administrativeLawChallenges / cases,
 				rightsClaims / cases

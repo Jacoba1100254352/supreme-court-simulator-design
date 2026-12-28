@@ -2,6 +2,11 @@ package constitutionalreview;
 
 
 import constitutionalreview.model.LegislativeOutputProfile;
+import constitutionalreview.model.DocketType;
+import constitutionalreview.institution.DisruptionWeights;
+import constitutionalreview.institution.EmergencyDocketRule;
+import constitutionalreview.institution.EmergencyProcedureStage;
+import constitutionalreview.simulation.Scenario;
 import constitutionalreview.simulation.ScenarioCatalog;
 import constitutionalreview.simulation.ScenarioReport;
 import constitutionalreview.simulation.Simulator;
@@ -39,6 +44,43 @@ public final class SimulatorInvariantTests
 		}
 
 		checkEmergencyReliefAndMeritsRouting(simulator);
+		checkPairedEmergencyDesigns(simulator);
+	}
+
+	private static void checkPairedEmergencyDesigns(Simulator simulator) {
+		WorldSpec spec = WorldSpec.baseline(48, LegislativeOutputProfile.neutral());
+		Scenario baseline = ScenarioCatalog.scenariosForKeys(List.of("current-us-like")).getFirst();
+		Scenario automatic = ScenarioCatalog.emergencyStudyScenario("current-us-like", "automatic",
+				EmergencyDocketRule.AUTOMATIC_MERITS_FOLLOW_UP, false, DisruptionWeights.ORIGINAL);
+		var paired = simulator.comparePaired(List.of(baseline, automatic, baseline), spec, 20, 20260501L);
+		var reversed = simulator.comparePaired(List.of(automatic, baseline), spec, 20, 20260501L);
+		TestSupport.check(paired.get(0).equals(paired.get(2)), "identical-design placebo must be zero");
+		TestSupport.check(paired.get(0).equals(reversed.get(1)) && paired.get(1).equals(reversed.get(0)),
+				"permuting paired scenarios must preserve the complete reports");
+		TestSupport.check(paired.getFirst().equals(simulator.comparePaired(List.of(baseline), spec, 20, 20260501L).getFirst()),
+				"identical-slot replay must agree");
+
+		int[] docket = new int[3];
+		simulator.observePaired(List.of(automatic), spec, 20, 20260501L, (run, slot, matter, decision) -> {
+			boolean stay = decision.emergencyOrderDetail().granted();
+			TestSupport.check(stay == decision.temporaryStay(), "only interim stays supply modeled relief");
+			if (decision.emergencyProcedureStage() == EmergencyProcedureStage.MERITS_ACCELERATED) {
+				TestSupport.check(!stay, "scheduling alone cannot supply a stay");
+			}
+			if (decision.docketType() == DocketType.EMERGENCY_STAY_APPLICATION) {
+				docket[0]++;
+				docket[1] += stay ? 1 : 0;
+				docket[2] += decision.meritsAccelerated() ? 1 : 0;
+			}
+			double rescore = DisruptionWeights.ORIGINAL.rescore(matter, decision, EmergencyDocketRule.AUTOMATIC_MERITS_FOLLOW_UP);
+			TestSupport.check(rescore == decision.emergencyDownstreamEffect(), "event-level replay must match");
+			double noCredit = DisruptionWeights.ZERO.rescore(matter, decision, EmergencyDocketRule.AUTOMATIC_MERITS_FOLLOW_UP);
+			TestSupport.check(noCredit >= rescore && noCredit <= 1, "discount removal must respect clipping");
+		});
+		TestSupport.check(docket[0] > 0 && paired.get(1).emergencyGrantPerEmergencyStayDocket() == (double) docket[1] / docket[0],
+				"stay docket grant numerator must use the same docket filter");
+		TestSupport.check(paired.get(1).meritsAccelerationPerEmergencyStayDocket() == (double) docket[2] / docket[0],
+				"stay docket acceleration numerator must use the same docket filter");
 	}
 
 	private static void checkEmergencyReliefAndMeritsRouting(Simulator simulator) {
@@ -121,6 +163,8 @@ public final class SimulatorInvariantTests
 		TestSupport.checkUnitInterval(report.overrideCampaignRate(), "overrideCampaignRate");
 		TestSupport.checkUnitInterval(report.appointmentPressureCampaignRate(), "appointmentPressureCampaignRate");
 		TestSupport.checkUnitInterval(report.meritsAccelerationRate(), "meritsAccelerationRate");
+		TestSupport.checkUnitInterval(report.meritsAccelerationPerEmergencyStayDocket(), "acceleration among stay dockets");
+		TestSupport.checkUnitInterval(report.emergencyGrantPerEmergencyStayDocket(), "grant among stay dockets");
 		TestSupport.checkUnitInterval(report.justiceReplacementRate(), "justiceReplacementRate");
 		TestSupport.checkUnitInterval(report.overrideAttemptRate(), "overrideAttemptRate");
 		TestSupport.checkUnitInterval(report.constitutionalRemandRate(), "constitutionalRemandRate");

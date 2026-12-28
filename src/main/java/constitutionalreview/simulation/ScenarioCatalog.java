@@ -51,7 +51,7 @@ public final class ScenarioCatalog
 	}
 	
 	public static List<Scenario> allScenarios() {
-		return entries().stream().map(ScenarioEntry::scenario).toList();
+		return entries().stream().<Scenario>map(ScenarioEntry::scenario).toList();
 	}
 	
 	public static List<String> scenarioKeys() {
@@ -72,6 +72,16 @@ public final class ScenarioCatalog
 			scenarios.add(scenario);
 		}
 		return scenarios;
+	}
+
+	public static Scenario emergencyStudyScenario(
+			String designKey, String name, EmergencyDocketRule rule, boolean requireWrittenReasons,
+			DisruptionWeights weights
+	) {
+		DesignScenario source = entries().stream().filter(entry -> entry.key().equals(designKey))
+				.findFirst().orElseThrow(() -> new IllegalArgumentException("Unknown design: " + designKey)).scenario();
+		CourtDesign design = rule == null ? source.design() : source.design().withEmergencyDocketRule(rule);
+		return new DesignScenario(name, design, requireWrittenReasons, weights);
 	}
 	
 	private static List<ScenarioEntry> entries() {
@@ -656,13 +666,19 @@ public final class ScenarioCatalog
 		return new ScenarioEntry(key, new DesignScenario(key, design));
 	}
 	
-	private record ScenarioEntry(String key, Scenario scenario)
+	private record ScenarioEntry(String key, DesignScenario scenario)
 	{
 	}
 	
 	
-	private record DesignScenario(String key, CourtDesign design) implements Scenario
+	private record DesignScenario(
+			String key, CourtDesign design, boolean requireWrittenReasons, DisruptionWeights weights
+	) implements Scenario
 	{
+		DesignScenario(String key, CourtDesign design) {
+			this(key, design, false, DisruptionWeights.ORIGINAL);
+		}
+
 		@Override
 		public String name() {
 			return design.name();
@@ -670,7 +686,7 @@ public final class ScenarioCatalog
 		
 		@Override
 		public ReviewProcess buildProcess(CaseWorld world, Random random) {
-			return new ConstitutionalReviewProcess(design, world, random);
+			return new ConstitutionalReviewProcess(design, world, random, requireWrittenReasons, weights);
 		}
 	}
 }

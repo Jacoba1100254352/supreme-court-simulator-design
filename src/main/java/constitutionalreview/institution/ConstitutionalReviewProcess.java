@@ -6,6 +6,10 @@ import constitutionalreview.simulation.AdmissionDecision;
 import constitutionalreview.simulation.AdmissionFilter;
 import constitutionalreview.util.Values;
 
+import constitutionalreview.simulation.MatchedRandom.Stage;
+
+import static constitutionalreview.simulation.MatchedRandom.at;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -17,10 +21,21 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 	private final CourtDesign design;
 	private final List<Justice> candidatePool;
 	private final List<Justice> court;
+	private final boolean requireWrittenReasons;
+	private final DisruptionWeights disruptionWeights;
 	private int reviewedCases;
 	
 	public ConstitutionalReviewProcess(CourtDesign design, CaseWorld world, Random random) {
+		this(design, world, random, false, DisruptionWeights.ORIGINAL);
+	}
+
+	public ConstitutionalReviewProcess(
+			CourtDesign design, CaseWorld world, Random random,
+			boolean requireWrittenReasons, DisruptionWeights disruptionWeights
+	) {
 		this.design = design;
+		this.requireWrittenReasons = requireWrittenReasons;
+		this.disruptionWeights = disruptionWeights;
 		this.candidatePool = new ArrayList<>(world.justicePool());
 		this.court = selectCourt(design, world.justicePool(), random);
 	}
@@ -300,16 +315,19 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 						+ reviewCase.strategicPlaintiffSelection() * 0.04
 						+ reviewCase.emergencyOpportunism() * 0.08
 		);
-		boolean emergency = random.nextDouble() < effectiveEmergencyPressure;
-		boolean settledBeforeReview = settledBeforeReview(reviewCase, admissionDecision, emergency, strategicResponse, state, random);
-		boolean initialMeritsReview = !settledBeforeReview && admissionDecision.transferredToMerits() && meritsReview(reviewCase, emergency, random);
-		boolean enBanc = enBanc(reviewCase, emergency, random);
+		boolean emergency = at(random, Stage.EMERGENCY).nextDouble() < effectiveEmergencyPressure;
+		boolean settledBeforeReview = settledBeforeReview(reviewCase, admissionDecision, emergency, strategicResponse, state, at(random, Stage.SETTLEMENT));
+		boolean initialMeritsReview = !settledBeforeReview && admissionDecision.transferredToMerits() && meritsReview(reviewCase, emergency, at(random, Stage.INITIAL_MERITS));
+		boolean enBanc = enBanc(reviewCase, emergency, at(random, Stage.EN_BANC));
 		List<Justice> participating = participatingJustices(reviewCase, enBanc, random);
 		int recused = Math.max(0, Math.min(court.size(), court.size() - participating.size()));
-		boolean quorumFailure = quorumFailure(recused, participating.size(), enBanc, random);
+		boolean quorumFailure = quorumFailure(recused, participating.size(), enBanc, at(random, Stage.QUORUM));
 		
 		VoteCount voteCount = vote(reviewCase, state, participating, emergency, random);
-		EmergencyProcedure emergencyProcedure = emergencyProcedure(reviewCase, emergency, initialMeritsReview, voteCount, participating.size(), random);
+		EmergencyProcedure emergencyProcedure = emergencyProcedure(reviewCase, emergency, initialMeritsReview, voteCount, participating.size(), at(random, Stage.PROCEDURE));
+		if (requireWrittenReasons && emergencyProcedure.stage() != EmergencyProcedureStage.NONE) {
+			emergencyProcedure = emergencyProcedure.withWrittenReasons();
+		}
 		EmergencyOrder emergencyOrder = emergencyOrder(reviewCase, emergencyProcedure, voteCount, random);
 		boolean meritsReview = initialMeritsReview || emergencyProcedure.meritsAccelerated();
 		if (quorumFailure) {
@@ -322,32 +340,35 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 		boolean councilWarning = (design.auxiliaryReview() == AuxiliaryReview.CONSTITUTIONAL_COUNCIL
 				|| design.auxiliaryReview() == AuxiliaryReview.CONSTITUTIONAL_REMAND)
 				&& legalConcern(reviewCase) > 0.54;
-		boolean crossDisagreement = crossCheckDisagreement(reviewCase, invalidated, random);
+		boolean crossDisagreement = crossCheckDisagreement(reviewCase, invalidated, at(random, Stage.CROSS_CHECK));
 		if (crossDisagreement && design.auxiliaryReview() == AuxiliaryReview.CROSS_CHECKING_COURT) {
 			invalidated = false;
 		}
 		if (design.auxiliaryReview() == AuxiliaryReview.DUAL_SUPREME_COURTS && crossDisagreement) {
 			invalidated = reviewCase.rightsBurden() > 0.68 || voteCount.yes() >= requiredVotes + 1;
 		}
-		boolean constitutionalRemand = constitutionalRemand(reviewCase, invalidated, random);
+		boolean constitutionalRemand = constitutionalRemand(reviewCase, invalidated, at(random, Stage.REMAND));
 		if (constitutionalRemand) {
 			invalidated = false;
 			councilWarning = true;
 		}
 		
 		boolean publicInterestFiltered = publicInterestFiltered(reviewCase, admissionDecision);
-		OverrideDecision overrideDecision = legislativeOverride(reviewCase, invalidated, state, strategicResponse, random);
+		OverrideDecision overrideDecision = legislativeOverride(reviewCase, invalidated, state, strategicResponse, at(random, Stage.OVERRIDE));
 		boolean override = overrideDecision.successful();
 		double precedentShift = precedentShift(reviewCase, invalidated, shadowRelief, crossDisagreement);
 		boolean precedentReversal = invalidated && (precedentShift > 0.48 || reviewCase.legalAmbiguity() > 0.74);
-		int concurrences = concurrences(voteCount, participating.size(), random);
+		int concurrences = concurrences(voteCount, participating.size(), at(random, Stage.CONCURRENCE));
 		int dissents = Math.max(0, voteCount.no() - (participating.size() - voteCount.yes() > 0 ? 1 : 0));
 		
 		double rightsProtection = rightsProtection(reviewCase, invalidated, shadowRelief, constitutionalRemand, settledBeforeReview, overrideDecision);
 		double partisanAlignment = partisanAlignment(reviewCase, voteCount, participating);
 		double shadowAbuse = shadowDocketAbuse(reviewCase, emergency, meritsReview, emergencyProcedure);
 		double emergencyLegitimacyRisk = emergencyOrder.legitimacyRisk();
-		double emergencyDownstreamEffect = emergencyDownstreamEffect(reviewCase, emergencyProcedure, emergencyOrder, shadowRelief);
+		double emergencyDownstreamEffect = emergency
+				? disruptionWeights.score(reviewCase, emergencyOrder, shadowRelief, emergencyProcedure.reasonedOrder(),
+						emergencyProcedure.meritsAccelerated(), design.emergencyDocketRule())
+				: 0.0;
 		double effectiveForumShoppingPressure = effectiveForumShoppingPressure(reviewCase, admissionDecision, publicInterestFiltered, state);
 		double effectiveEmergencyOpportunism = effectiveEmergencyOpportunism(reviewCase, emergency, emergencyProcedure, strategicResponse);
 		double effectiveEnforcementCapacity = effectiveEnforcementCapacity(reviewCase, meritsReview, constitutionalRemand, councilWarning, overrideDecision);
@@ -363,7 +384,7 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 				overrideDecision,
 				state
 		);
-		boolean governmentNoncompliance = governmentNoncompliance(reviewCase, strategicResponse, preliminaryConflict, state, random);
+		boolean governmentNoncompliance = governmentNoncompliance(reviewCase, strategicResponse, preliminaryConflict, state, at(random, Stage.NONCOMPLIANCE));
 		double effectiveLowerCourtResistanceRisk = effectiveLowerCourtResistanceRisk(
 				reviewCase,
 				meritsReview,
@@ -434,7 +455,7 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 				strategicResponse.overrideCampaign(),
 				strategicResponse.appointmentPressureCampaign()
 		);
-		int replacements = updateCourtAfterCase(reviewCase, state, random);
+		int replacements = updateCourtAfterCase(reviewCase, state, at(random, Stage.REPLACEMENT));
 		return new CourtDecision(
 				reviewCase.id(),
 				reviewCase.type(),
@@ -597,13 +618,13 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 	private List<Justice> participatingJustices(ReviewCase reviewCase, boolean enBanc, Random random) {
 		List<Justice> ordered = new ArrayList<>(court);
 		if (!enBanc && design.reviewMode() != ReviewMode.FULL_COURT) {
-			shuffle(ordered, random);
+			shuffle(ordered, at(random, Stage.PANEL));
 			int panelSize = Math.min(court.size(), design.reviewMode() == ReviewMode.SPECIALIZED_PANELS ? 5 : 3);
 			ordered = new ArrayList<>(ordered.subList(0, panelSize));
 		}
 		List<Justice> participating = new ArrayList<>();
 		for (Justice justice : ordered) {
-			if (!shouldRecuse(justice, reviewCase, random)) {
+			if (!shouldRecuse(justice, reviewCase, at(random, Stage.RECUSAL, justice.id()))) {
 				participating.add(justice);
 			}
 		}
@@ -671,7 +692,7 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 					- stabilityPenalty
 					- accountabilityPull
 					- repeatPlayerPull
-					+ random.nextGaussian() * 0.07;
+					+ at(random, Stage.VOTE, justice.id()).nextGaussian() * 0.07;
 			if (score > 0.04) {
 				yes++;
 			}
@@ -778,26 +799,28 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 		boolean granted = emergencyProcedure.temporaryStay();
 		boolean explanation = emergencyProcedure.reasonedOrder()
 				|| design.emergencyDocketRule() != EmergencyDocketRule.OPEN_EMERGENCY
-				|| random.nextDouble() < 0.18 + reviewCase.publicAttention() * 0.20;
-		boolean voteDisclosed = explanation || random.nextDouble() < 0.20 + reviewCase.partisanSalience() * 0.22;
+				|| at(random, Stage.EXPLANATION).nextDouble() < 0.18 + reviewCase.publicAttention() * 0.20;
+		boolean voteDisclosed = explanation || at(random, Stage.DISCLOSURE).nextDouble() < 0.20 + reviewCase.partisanSalience() * 0.22;
+		Random disagreementDraws = at(random, Stage.DISAGREEMENT);
 		int disagreement = 0;
 		int minority = Math.max(0, Math.min(voteCount.yes(), voteCount.no()));
 		for (int i = 0; i < minority; i++) {
-			if (random.nextDouble() < Values.clamp01(reviewCase.emergencyApplication().publicDisagreementRisk() + reviewCase.partisanSalience() * 0.18)) {
+			if (disagreementDraws.nextDouble() < Values.clamp01(reviewCase.emergencyApplication().publicDisagreementRisk() + reviewCase.partisanSalience() * 0.18)) {
 				disagreement++;
 			}
 		}
+		Random laterDraws = at(random, Stage.FOLLOW_THROUGH);
 		EmergencyMeritsFollowThrough followThrough = EmergencyMeritsFollowThrough.NONE;
 		if (design.emergencyDocketRule() == EmergencyDocketRule.AUTOMATIC_MERITS_FOLLOW_UP && granted) {
 			followThrough = voteCount.yes() >= voteCount.no()
 					? EmergencyMeritsFollowThrough.LATER_MERITS_AFFIRMED
 					: EmergencyMeritsFollowThrough.LATER_MERITS_REVERSED;
 		} else if (emergencyProcedure.meritsAccelerated()) {
-			followThrough = random.nextBoolean()
+			followThrough = laterDraws.nextBoolean()
 					? EmergencyMeritsFollowThrough.DEFERRED_TO_ORAL_ARGUMENT
 					: EmergencyMeritsFollowThrough.LATER_CERT_GRANTED;
-		} else if (granted && random.nextDouble() < reviewCase.emergencyApplication().meritsFollowThroughProbability()) {
-			followThrough = random.nextBoolean()
+		} else if (granted && laterDraws.nextDouble() < reviewCase.emergencyApplication().meritsFollowThroughProbability()) {
+			followThrough = laterDraws.nextBoolean()
 					? EmergencyMeritsFollowThrough.LATER_MERITS_AFFIRMED
 					: EmergencyMeritsFollowThrough.LATER_MERITS_REVERSED;
 		}
@@ -1503,35 +1526,6 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 				&& reviewCase.publicAttention() < 0.55;
 	}
 	
-	private double emergencyDownstreamEffect(
-			ReviewCase reviewCase,
-			EmergencyProcedure emergencyProcedure,
-			EmergencyOrder emergencyOrder,
-			boolean shadowRelief
-	) {
-		if (emergencyProcedure.stage() == EmergencyProcedureStage.NONE) {
-			return 0.0;
-		}
-		double effect = reviewCase.emergencyPressure() * 0.18
-				+ reviewCase.requestedEmergencyRelief() * 0.12
-				+ reviewCase.governmentNoncomplianceRisk() * 0.12
-				+ reviewCase.emergencyOpportunism() * 0.14
-				+ (emergencyOrder.granted() ? 0.12 : 0.02)
-				+ (shadowRelief ? 0.18 : 0.0)
-				+ (emergencyProcedure.temporaryStay() ? 0.06 : 0.0)
-				- (emergencyProcedure.reasonedOrder() ? 0.08 : 0.0)
-				- (emergencyProcedure.meritsAccelerated() ? 0.10 : 0.0);
-		if (emergencyOrder.meritsFollowThrough() == EmergencyMeritsFollowThrough.LATER_MERITS_REVERSED) {
-			effect += 0.10;
-		} else if (emergencyOrder.meritsFollowThrough() != EmergencyMeritsFollowThrough.NONE) {
-			effect -= 0.04;
-		}
-		if (design.emergencyDocketRule() == EmergencyDocketRule.AUTOMATIC_MERITS_FOLLOW_UP) {
-			effect -= 0.08;
-		}
-		return Values.clamp01(effect);
-	}
-	
 	private boolean governmentNoncompliance(
 			ReviewCase reviewCase,
 			StrategicActorPolicy.StrategicResponse strategicResponse,
@@ -1671,6 +1665,9 @@ public final class ConstitutionalReviewProcess implements ReviewProcess
 			boolean expired
 	)
 	{
+		EmergencyProcedure withWrittenReasons() {
+			return new EmergencyProcedure(stage, true, temporaryStay, meritsAccelerated, expired);
+		}
 	}
 	
 	

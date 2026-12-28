@@ -10,6 +10,9 @@ import constitutionalreview.model.ReviewCase;
 import constitutionalreview.util.Values;
 
 import java.util.Random;
+import constitutionalreview.simulation.MatchedRandom.Stage;
+
+import static constitutionalreview.simulation.MatchedRandom.at;
 
 
 public final class AdmissionFilter
@@ -19,22 +22,22 @@ public final class AdmissionFilter
 	
 	public static AdmissionDecision evaluate(ReviewCase reviewCase, CourtDesign design, Random random) {
 		double petitionProbability = petitionProbability(reviewCase);
-		boolean petitionFiled = random.nextDouble() < petitionProbability;
+		boolean petitionFiled = at(random, Stage.FILING).nextDouble() < petitionProbability;
 		if (!petitionFiled) {
 			return new AdmissionDecision(false, false, false, false, paid(reviewCase), ifp(reviewCase), false, false, 0.0, reviewCase.conditionalReversalProbability());
 		}
 		
 		double preliminaryScore = admissionScore(reviewCase, design);
-		boolean courtRequestedResponse = courtRequestedResponse(reviewCase, preliminaryScore, random);
-		boolean cvsgRequested = cvsgRequested(reviewCase, courtRequestedResponse, random);
+		boolean courtRequestedResponse = courtRequestedResponse(reviewCase, preliminaryScore, at(random, Stage.RESPONSE));
+		boolean cvsgRequested = cvsgRequested(reviewCase, courtRequestedResponse, at(random, Stage.INVITATION));
 		double score = Values.clamp01(preliminaryScore
 				                              + (courtRequestedResponse ? 0.055 : 0.0)
 				                              + (cvsgRequested ? 0.13 : 0.0));
 		if (certiorariPath(reviewCase)) {
 			score = certiorariGateScore(reviewCase, score, courtRequestedResponse, cvsgRequested);
 		}
-		boolean admitted = random.nextDouble() < score;
-		boolean transferredToMerits = admitted && transferredToMerits(reviewCase, score, random);
+		boolean admitted = at(random, Stage.ADMISSION).nextDouble() < score;
+		boolean transferredToMerits = admitted && transferredToMerits(reviewCase, score, at(random, Stage.TRANSFER));
 		return new AdmissionDecision(
 				true,
 				admitted,

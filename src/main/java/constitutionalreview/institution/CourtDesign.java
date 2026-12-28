@@ -205,6 +205,17 @@ public record CourtDesign(
 		}
 	}
 	
+	public CourtDesign withEmergencyDocketRule(EmergencyDocketRule rule) {
+		return new CourtDesign(
+				name, appointmentMethod, judicialSelectorPool, judicialNomineePool, courtSize,
+				termLimitPolicy, removalStandard, recusalRule, rule, votingThreshold,
+				opinionCoalitionRule, reviewMode, auxiliaryReview, overrideRule, independenceWeight,
+				accountabilityWeight, administrativeCost, appointmentFragmentation, confirmationThreshold,
+				vacancyDeadlockRisk, renewableTerms, retirementAge, sizeChangeDifficulty,
+				recusalConsequenceType, quorumFailureRisk, remedyVotingThresholds
+		);
+	}
+
 	private static int defaultAppointmentFragmentation(AppointmentMethod appointmentMethod) {
 		return switch (appointmentMethod) {
 			case PRESIDENT_SENATE -> 2;

@@ -102,7 +102,7 @@ public final class MechanismAblationRunner
 		);
 	}
 	
-	private static List<CampaignCase> selectedCases(int casesPerRun, LegislativeOutputProfile importedProfile) {
+	static List<CampaignCase> selectedCases(int casesPerRun, LegislativeOutputProfile importedProfile) {
 		Set<String> keys = Set.of(
 				"baseline",
 				"extreme-appointment-capture",

@@ -129,7 +129,7 @@ public record ScenarioReport(
 		double facialChallengeRate,
 		double asAppliedChallengeRate,
 		double electionDisputeRate,
-		double emergencyStayDocketRate,
+		StayDocket stayDocket,
 		double executivePowerDisputeRate,
 		double administrativeLawRate,
 		double rightsClaimRate
@@ -305,12 +305,18 @@ public record ScenarioReport(
 	public double emergencyGrantConditionalRate() {
 		return ratio(emergencyGrantRate, emergencyOrderRate);
 	}
-	
-	public double emergencyGrantPerEmergencyStayDocket() {
-		return ratio(emergencyGrantRate, emergencyStayDocketRate);
+
+	public record StayDocket(int matters, int grants, int accelerations) {}
+
+	public double emergencyStayDocketRate() {
+		return ratio(stayDocket.matters(), totalCases);
 	}
-	
+
+	public double emergencyGrantPerEmergencyStayDocket() {
+		return ratio(stayDocket.grants(), stayDocket.matters());
+	}
+
 	public double meritsAccelerationPerEmergencyStayDocket() {
-		return ratio(meritsAccelerationRate, emergencyStayDocketRate);
+		return ratio(stayDocket.accelerations(), stayDocket.matters());
 	}
 }
