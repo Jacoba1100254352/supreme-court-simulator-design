@@ -19,6 +19,7 @@ def excluded_name(name: str) -> bool:
     parts = PurePosixPath(name).parts
     return (
         parts[:2] == ("data", "raw")
+        or parts == ("docs", "submission-readiness.md")  # Local correspondence and submission notes.
         or any(part in EXCLUDED_PARTS for part in parts)
         or any(part in PRIVATE_NAMES or part.startswith("credentials.local.") for part in parts)
         or any((part == ".env" or part.startswith(".env.")) and part != ".env.example" for part in parts)

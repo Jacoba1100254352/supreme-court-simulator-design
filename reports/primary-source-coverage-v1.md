@@ -6,6 +6,6 @@ Coverage counts are pathway-local. A low primary-coverage share means the simula
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | certiorari | 8 | 6 | 2 | 0 | 3 | 0.750 |
 | complaint_referral | 4 | 3 | 1 | 0 | 4 | 0.750 |
-| emergency | 6 | 2 | 4 | 0 | 4 | 0.333 |
+| emergency | 6 | 1 | 1 | 4 | 2 | 0.167 |
 | lower_court_compliance | 4 | 3 | 1 | 0 | 3 | 0.750 |
 | override_remand | 3 | 3 | 0 | 0 | 3 | 1.000 |

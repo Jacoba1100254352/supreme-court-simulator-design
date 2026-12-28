@@ -6,7 +6,7 @@ public final class SimulatorTests
 	private SimulatorTests() {
 	}
 	
-	static void main(String[] args) throws Exception {
+	public static void main(String[] args) throws Exception {
 		ScenarioCatalogTests.run();
 		SimulatorInvariantTests.run();
 		LegislativeOutputImporterTests.run();

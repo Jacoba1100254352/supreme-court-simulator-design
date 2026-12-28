@@ -20,7 +20,7 @@ public final class Main
 	private Main() {
 	}
 	
-	static void main(String[] args) {
+	public static void main(String[] args) {
 		Options options = Options.parse(args);
 		if (options.help) {
 			Options.printUsage();

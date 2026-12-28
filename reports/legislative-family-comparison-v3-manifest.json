@@ -12,7 +12,7 @@
   "legislativeInput": "data/external/legislative",
   "legislativeInputSha256": "48701ae65ae29e14a92c1e1ffcfe12740e44b7fad0fc38e67171a35c1a3f3699",
   "artifacts": [
-    {"path": "reports/legislative-family-comparison-v3.csv", "sha256": "899b75c12d65993779e3eccbf87558144ac7b91adec5072aa09ac8cb7a3237a8"},
-    {"path": "reports/legislative-family-comparison-v3.md", "sha256": "51e64a3e8fe1b4c692e3a381263e63819d8b7c6fa514d6d83ddb066cf35204e7"}
+    {"path": "reports/legislative-family-comparison-v3.csv", "sha256": "15645b49c072d0e60cda8d8046f758a66108710a65c9626f68068110d8b50b14"},
+    {"path": "reports/legislative-family-comparison-v3.md", "sha256": "c51b812fa6976b9c40f49f16fbebe742b1a625caa5c9644fffb6bd53aede8b5e"}
   ]
 }

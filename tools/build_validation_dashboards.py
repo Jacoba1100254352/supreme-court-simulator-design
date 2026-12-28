@@ -229,66 +229,66 @@ PATHWAY_ROWS = [
         "simulatorMetric": "emergencyStayDocketRate",
         "sourceMetric": "emergencyStayDocketRate",
         "construct": "emergency application presence",
-        "simulatorDenominator": "all generated filed matters",
+        "simulatorDenominator": "all generated matters",
         "sourceDenominator": "parsed Journal orders or emergency application universe described by source",
         "dashboardUse": "proxy_context",
         "denominatorCompatibility": "denominator_mismatch",
-        "comparabilityNote": "presence in a synthetic filed universe is not the same denominator as Journal-order emergency applications",
+        "comparabilityNote": "a generated stay-docket category is not the same denominator as Journal-order emergency applications",
     },
     {
         "pathway": "emergency",
         "simulatorMetric": "emergencyOrderRate",
-        "sourceMetric": "emergencyOrderRate",
-        "construct": "emergency orders",
-        "simulatorDenominator": "all generated filed matters",
-        "sourceDenominator": "emergency relief applications/orders in source summaries",
-        "dashboardUse": "loose_calibration",
-        "denominatorCompatibility": "near_pathway_match",
-        "comparabilityNote": "kept as a broad bounded-frequency check rather than a strict application denominator",
+        "sourceMetric": "",
+        "construct": "emergency procedure incidence",
+        "simulatorDenominator": "all generated matters",
+        "sourceDenominator": "no matched observation",
+        "dashboardUse": "simulation_only",
+        "denominatorCompatibility": "unmeasured",
+        "comparabilityNote": "the historical field of this name is grants per application, a different estimand",
     },
     {
         "pathway": "emergency",
         "simulatorMetric": "emergencyGrantConditionalRate",
         "sourceMetric": "noncapitalGrantRate_overall",
         "construct": "emergency relief grants",
-        "simulatorDenominator": "simulated emergency orders",
+        "simulatorDenominator": "all triggered emergency procedures including response and application-only stages",
         "sourceDenominator": "all noncapital emergency applications, excluding specified related dismissals",
-        "dashboardUse": "loose_calibration",
-        "denominatorCompatibility": "conditional_near_match",
-        "comparabilityNote": "conditional rate is closer than all-case emergencyGrantRate, but the simulated emergency universe is not limited to noncapital applications",
+        "dashboardUse": "proxy_context",
+        "denominatorCompatibility": "denominator_mismatch",
+        "comparabilityNote": "the observed application rate cannot validate the rule-dependent procedure denominator",
     },
     {
         "pathway": "emergency",
         "simulatorMetric": "reasonedEmergencyOrderRate",
-        "sourceMetric": "noncapitalDissentRate_any",
-        "construct": "reason/disagreement visibility",
-        "simulatorDenominator": "all generated filed matters",
-        "sourceDenominator": "noncapital emergency applications with any public dissent/disagreement",
-        "dashboardUse": "proxy_context",
-        "denominatorCompatibility": "mechanism_proxy",
-        "comparabilityNote": "public disagreement is a visibility proxy, not the same as written reasoning",
+        "sourceMetric": "",
+        "construct": "reasoned procedures",
+        "simulatorDenominator": "all generated matters",
+        "sourceDenominator": "no matched observation",
+        "dashboardUse": "simulation_only",
+        "denominatorCompatibility": "unmeasured",
+        "comparabilityNote": "a procedural requirement differs from a specific explanation or a separate writing",
     },
     {
         "pathway": "emergency",
         "simulatorMetric": "meritsAccelerationPerEmergencyStayDocket",
-        "sourceMetric": "noncapitalGrantRate_noLinkedMerits",
-        "construct": "merits follow-through",
-        "simulatorDenominator": "simulated emergency stay dockets",
-        "sourceDenominator": "noncapital emergency applications without linked merits review",
-        "dashboardUse": "proxy_context",
-        "denominatorCompatibility": "mechanism_proxy",
-        "comparabilityNote": "the source helps flag weak merits follow-through, but it is not a direct acceleration rate",
+        "sourceMetric": "",
+        "construct": "merits acceleration",
+        "simulatorDenominator": "generated stay-docket matters only",
+        "sourceDenominator": "no matched observation",
+        "dashboardUse": "simulation_only",
+        "denominatorCompatibility": "unmeasured",
+        "comparabilityNote": "a grant without a linked petition does not measure scheduling",
     },
     {
         "pathway": "emergency",
         "simulatorMetric": "emergencyDownstreamEffect",
-        "sourceMetric": "presidentialEmergencyApplications_peak",
+        "sourceMetric": "",
         "construct": "downstream incentive effect",
-        "simulatorDenominator": "mean synthetic downstream-effect score",
-        "sourceDenominator": "peak historical count/trend context",
-        "dashboardUse": "proxy_context",
-        "denominatorCompatibility": "scale_mismatch",
-        "comparabilityNote": "trend context supports mechanism direction, not a numeric rate target",
+        "simulatorDenominator": "unitless disruption score per generated matter, zero outside a triggered procedure",
+        "sourceDenominator": "no observed counterpart",
+        "dashboardUse": "simulation_only",
+        "denominatorCompatibility": "unmeasured",
+        "comparabilityNote": "follow-up legal status and actor conduct require separately defined endpoints",
     },
     {
         "pathway": "complaint_referral",
@@ -481,8 +481,8 @@ def emergency_linkage_adjustments(row: dict[str, str]) -> dict[str, str]:
             return {
                 "priorityScore": "5",
                 "priorityBand": priority_band(5),
-                "benchmarkStatus": "all-application docket linkage complete; external implementation still missing",
-                "requiredEvidence": "external lower-court or agency implementation observations before claims beyond docket-visible merits linkage",
+                "benchmarkStatus": "docket linkage present, separate acceleration from later adjudication",
+                "requiredEvidence": "identify the schedule, later merits disposition and supersession as separate dated events",
                 "manuscriptUseAfterCompletion": "can support bounded all-application docket-visible merits-linkage diagnostics",
             }
         return {
@@ -497,9 +497,9 @@ def emergency_linkage_adjustments(row: dict[str, str]) -> dict[str, str]:
             return {
                 "priorityScore": "5",
                 "priorityBand": priority_band(5),
-                "benchmarkStatus": "all-application docket linkage complete for reason visibility",
-                "requiredEvidence": "order-text or opinion-text audit if the manuscript claims more than docket-visible reason markers",
-                "manuscriptUseAfterCompletion": "can support bounded all-application docket-visible reason-visibility diagnostics",
+                "benchmarkStatus": "docket markers available, authorship of reasons unresolved",
+                "requiredEvidence": "code reasons of the Court separately from individual writings, votes and scheduling directions",
+                "manuscriptUseAfterCompletion": "legacy visibility combines types of writings and cannot measure reasons of the Court",
             }
         return {
             "priorityScore": "6",
@@ -513,9 +513,9 @@ def emergency_linkage_adjustments(row: dict[str, str]) -> dict[str, str]:
             return {
                 "priorityScore": "9",
                 "priorityBand": priority_band(9),
-                "benchmarkStatus": "all-application docket linkage complete; needs external implementation measure",
+                "benchmarkStatus": "linked order records, independent conduct evidence and reader approval pending",
                 "requiredEvidence": "external lower-court or agency implementation observations joined to coded emergency rows",
-                "manuscriptUseAfterCompletion": "can support docket-derived all-application downstream status only",
+                "manuscriptUseAfterCompletion": "separate study of legal status and conduct, no observed counterpart of the score",
             }
         return {
             "priorityScore": "9",
@@ -632,7 +632,9 @@ def build_dashboard_rows() -> list[dict[str, str]]:
         simulator_metric = spec["simulatorMetric"]
         source_metric = spec["sourceMetric"]
         source = ranges.get(source_metric)
-        target = targets.get(source_metric) or targets.get(simulator_metric)
+        target = (targets.get(source_metric) or targets.get(simulator_metric)) if source_metric else None
+        if target and target["sourceKey"] == "model-emergency-fallback":
+            target = None
         meta = metadata.get(source_metric, {})
         simulated = current.get(simulator_metric)
         if source:
@@ -685,6 +687,8 @@ def next_action(
         target: dict[str, str] | None,
         meta: dict[str, set[str]]
 ) -> str:
+    if spec["dashboardUse"] == "simulation_only":
+        return "define an observable endpoint with a common risk set"
     tier = source_tier(source_metric, target, {source_metric: meta})
     if tier == "not_yet_source_backed":
         return "needs primary-source target"
@@ -922,6 +926,8 @@ def readiness_status(row: dict[str, str]) -> str:
                 return "bounded monitoring slice; needs broader coverage"
     if use == "design_prior" or compatibility == "design_prior":
         return "design prior only"
+    if compatibility == "unmeasured":
+        return "no matched endpoint"
     if compatibility == "count_rate_mismatch":
         return "needs count-to-rate denominator"
     if compatibility == "scale_mismatch":
@@ -1335,10 +1341,10 @@ PROTOCOL_TARGETS = [
         "pathway": "emergency",
         "schemaPath": EMERGENCY_LINKAGE_SCHEMA_CSV,
         "metrics": ["emergencyDownstreamEffect"],
-        "requiredSourceUnit": "one row per granted emergency application plus linked implementation observation",
-        "completionRule": "each row classifies status-quo effect, linked merits result, and downstream policy status",
-        "validationUpgrade": "can replace peak-count context with a direct event-linkage benchmark",
-        "firstExtractionSlice": "presidential or government emergency applications in the currently cited peak-period source row",
+        "requiredSourceUnit": "one request linked to its litigation, dated orders and independently sourced actor observations",
+        "completionRule": "separate legal status and conduct at approved horizons, retaining unresolved and censored observations",
+        "validationUpgrade": "defines observable endpoints for a separate study, leaving the disruption score unmeasured",
+        "firstExtractionSlice": "the proposed 30 granted and 30 other term/docket matters after reader approval",
     },
     {
         "targetKey": "application_presence",
@@ -1634,17 +1640,26 @@ def build_benchmark_workqueue_rows(dashboard_rows: list[dict[str, str]]) -> list
         "coded rows reproduce the source explanation and dissent/disagreement rates before being used as transparency benchmarks",
         "OT2003-OT2021",
     )
-    aggregate_row(
-        "downstream_effect",
-        ["presidentialEmergencyApplications_peak"],
-        "presidential or government emergency applications in the cited peak-period trend source",
-        "presidentialEmergencyApplications_peak",
-        "",
-        "",
-        "link each government emergency application to status-quo effect and later implementation or policy status",
-        "each row has statusQuoEffect plus either downstreamPolicyStatus or a documented unavailable-source note",
-        metric_period(metric_rows, "presidentialEmergencyApplications_peak", "peak period in cited source"),
-    )
+    follow_up = protocols["downstream_effect"]
+    add_row({
+        "queueRank": "",
+        "targetKey": "downstream_effect",
+        "benchmarkTarget": follow_up["benchmarkTarget"],
+        "sourceKey": "emergency-implementation-priority-queue-v1",
+        "sourceName": "Official dockets and linked external documents",
+        "sourceMetric": "",
+        "sourceUrl": "https://www.supremecourt.gov/docket/docket.aspx",
+        "termOrPeriod": "OT2023 and OT2024",
+        "unitOfWork": follow_up["requiredSourceUnit"],
+        "observedApplications": "",
+        "observedGrantedApplications": "",
+        "observedPublicDisagreement": "",
+        "requiredFields": follow_up["requiredFields"],
+        "recommendedFields": follow_up["recommendedFields"],
+        "coderAction": "seek approval of 30-day and 180-day horizons before coding follow-up",
+        "completionEvidence": follow_up["completionRule"],
+        "manuscriptUse": "separate outcome study pending review, no observed disruption index",
+    })
 
     term_metrics: dict[str, dict[str, dict[str, str]]] = defaultdict(dict)
     for row in read_csv(SHADOW_DOCKET_SUMMARY_CSV):

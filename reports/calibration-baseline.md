@@ -1,6 +1,6 @@
 # Historical Calibration Baseline v4
 
-Empirical plausibility checks for the constitutional-review simulator. Target ranges are computed from normalized source observations and widened by metric-specific model tolerances; they remain calibration guardrails, not validation.
+This diagnostic combines source ranges widened by tolerances with internal model bounds. The emergency mechanism checks use only the original fallback bounds. A pass records range membership and supplies no out-of-sample accuracy estimate.
 
 ## Run Configuration
 
@@ -15,7 +15,7 @@ Empirical plausibility checks for the constitutional-review simulator. Target ra
 ## Summary
 
 - targets within assigned ranges: 23 / 23
-- guardrail-use counts: strict_validation=4, model_prior_check=2, loose_calibration=11, proxy_sanity_check=4, mechanism_sanity_check=2
+- guardrail-use counts: strict_validation=4, model_prior_check=2, loose_calibration=8, mechanism_sanity_check=7, proxy_sanity_check=2
 
 ## Sources
 
@@ -34,6 +34,7 @@ Empirical plausibility checks for the constitutional-review simulator. Target ra
 | `scdb-formal-precedent` | [Supreme Court Database formal alteration of precedent variable](https://scdb.la.psu.edu/online-codebook/formal-alteration-of-precedent/) | Provides a historical anchor for rare formal precedent alteration. |
 | `deep-research-intake-synthesis` | [Normalized comparative intake source-register rows](data/calibration/supreme-court-synthesis/source-register.csv) | Preserves named-source intake-denominator rows with validation-use and coverage metadata; used here as a structural guardrail rather than a one-to-one empirical target. |
 | `deep-research-tables-2026` | [Normalized Supreme Court simulator research-table source register](data/calibration/supreme-court-research-2026/source-register.csv) | Preserves named-source rows from the 2026 markdown-table reports, including certiorari CFR/CVSG, emergency applications, comparative access paths, lower-court compliance, and repeat-player evidence. |
+| `model-emergency-fallback` | [Internal diagnostic ranges](src/main/java/constitutionalreview/experiment/CalibrationRunner.java) | Uses the original fallback bounds when observed denominators or constructs differ. |
 | `model-docket-mix-prior` | [Simulator docket-mix prior](src/main/java/constitutionalreview/simulation/WorldGenerator.java) | Defines stress-domain bounds for generated docket categories that do not map cleanly to a single empirical source denominator. |
 ## Targets
 
@@ -50,17 +51,17 @@ Empirical plausibility checks for the constitutional-review simulator. Target ra
 | Paid cert-style petitions should expose a separate court-requested-response stage rather than a one-step grant draw. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `paidCfrRequestRate` | `cfrRate_paid` | 0.045 | 0.022-0.171 | 0.126 | 3 | OT2001–OT2004-OT2024 | within range |
 | IFP cert-style petitions should expose a lower-frequency court-requested-response stage. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `ifpCfrRequestRate` | `cfrRate_ifp` | 0.039 | 0.000-0.051 | 0.026 | 3 | OT2001–OT2004-OT2024 | within range |
 | CVSG requests should remain a rare petition-level transition within the certiorari pathway. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `cvsgRequestRate` | `cvsgRequestRate` | 0.001 | 0.000-0.020 | 0.004 | 2 | OT2023-OT2024 | within range |
-| Emergency applications should be present but bounded in the current-like docket; the source denominator is Journal orders, not generated filed matters. | Stylized current U.S.-like supreme court | `proxy_sanity_check` | `raw_or_primary_summary` | `emergencyStayDocketRate` | `emergencyStayDocketRate` | 0.046 | 0.000-0.223 | 0.006 | 32 | 1993-2024 | within range |
-| Emergency orders should be observable but not universal. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `emergencyOrderRate` | `emergencyOrderRate` | 0.338 | 0.000-0.773 | 0.100 | 22 | 2003-2024 | within range |
-| Emergency grants should be interpreted on an emergency-order denominator before comparison with application-grant studies. | Stylized current U.S.-like supreme court | `loose_calibration` | `research_synthesis` | `emergencyGrantConditionalRate` | `noncapitalGrantRate_overall` | 0.121 | 0.110-0.350 | 0.230 | 1 | OT2003–OT2021 | within range |
+| Stay-docket share among generated matters. Journal actions have a different denominator. | Stylized current U.S.-like supreme court | `mechanism_sanity_check` | `model_prior` | `emergencyStayDocketRate` | `model-current-emergency-applications` | 0.046 | 0.000-0.220 | 0.110 | 0 |  | within range |
+| Emergency procedure incidence among generated matters. The source order-rate series counts grants per application. | Stylized current U.S.-like supreme court | `mechanism_sanity_check` | `model_prior` | `emergencyOrderRate` | `model-current-emergency-orders` | 0.338 | 0.030-0.600 | 0.315 | 0 |  | within range |
+| Interim relief among all simulated emergency triggers, including procedural stages. | Stylized current U.S.-like supreme court | `mechanism_sanity_check` | `model_prior` | `emergencyGrantConditionalRate` | `model-current-emergency-grant-conditional` | 0.121 | 0.120-0.380 | 0.250 | 0 |  | within range |
 | Justice-case recusals should be rare. | Stylized current U.S.-like supreme court | `strict_validation` | `raw_or_primary_summary` | `recusalRate` | `recusalRate` | 0.013 | 0.000-0.029 | 0.009 | 1 | 1946-2003 | within range |
-| Open emergency procedure creates measurable but bounded shadow-docket abuse. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `shadowDocketAbuse` | `shadowDocketAbuse` | 0.209 | 0.000-0.657 | 0.222 | 22 | 2003-2024 | within range |
+| Model irregularity under open procedure. Public disagreement is a separate observable. | Stylized current U.S.-like supreme court | `mechanism_sanity_check` | `model_prior` | `shadowDocketAbuse` | `model-current-shadow-abuse` | 0.209 | 0.050-0.600 | 0.325 | 0 |  | within range |
 | Precedent stability remains high enough for a stress-inclusive docket with screened and emergency matters. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `precedentStability` | `precedentStability` | 0.761 | 0.753-1.000 | 0.983 | 79 | 1946-2024 | within range |
 | Statutory stability remains in a source-derived post-review band. | Stylized current U.S.-like supreme court | `loose_calibration` | `raw_or_primary_summary` | `statutoryStability` | `statutoryStability` | 0.680 | 0.627-1.000 | 0.934 | 79 | 1946-2024 | within range |
 | Interbranch compliance stays above a low-conflict floor. | Stylized current U.S.-like supreme court | `proxy_sanity_check` | `raw_or_primary_summary` | `interbranchCompliance` | `statutoryStability` | 0.545 | 0.427-1.000 | 0.934 | 79 | 1946-2024 | within range |
-| Commission appointments should keep partisan alignment low. | Nonpartisan commission appointments | `proxy_sanity_check` | `raw_or_primary_summary` | `partisanAlignment` | `shadowDocketAbuse` | 0.020 | 0.000-0.657 | 0.222 | 22 | 2003-2024 | within range |
-| No-relief-without-merits should sharply suppress shadow-docket abuse. | No emergency relief without merits review | `mechanism_sanity_check` | `raw_or_primary_summary` | `shadowDocketAbuse` | `shadowDocketAbuse` | 0.007 | 0.000-0.657 | 0.222 | 22 | 2003-2024 | within range |
-| Emergency-restraint designs should convert urgent matters into merits acceleration. | No emergency relief without merits review | `mechanism_sanity_check` | `raw_or_primary_summary` | `meritsAccelerationRate` | `emergencyOrderRate` | 0.304 | 0.000-0.683 | 0.100 | 22 | 2003-2024 | within range |
-| Override designs should produce observable but not constant override attempts. | Judicial review with legislative supermajority override | `proxy_sanity_check` | `raw_or_primary_summary` | `overrideAttemptRate` | `invalidationRate` | 0.075 | 0.000-0.333 | 0.066 | 79 | 1946-2024 | within range |
+| Commission alignment has no measured counterpart in emergency disagreements. | Nonpartisan commission appointments | `mechanism_sanity_check` | `model_prior` | `partisanAlignment` | `model-commission-partisan-alignment` | 0.020 | 0.000-0.180 | 0.090 | 0 |  | within range |
+| Internal irregularity check under the no-interim-relief rule. | No emergency relief without merits review | `mechanism_sanity_check` | `model_prior` | `shadowDocketAbuse` | `model-emergency-restraint-shadow` | 0.007 | 0.000-0.100 | 0.050 | 0 |  | within range |
+| Internal check on acceleration. The model separates scheduling from relief. | No emergency relief without merits review | `mechanism_sanity_check` | `model_prior` | `meritsAccelerationRate` | `model-emergency-restraint-merits-timing` | 0.327 | 0.100-0.750 | 0.425 | 0 |  | within range |
+| Override designs should produce observable but not constant override attempts. | Judicial review with legislative supermajority override | `proxy_sanity_check` | `raw_or_primary_summary` | `overrideAttemptRate` | `invalidationRate` | 0.071 | 0.000-0.333 | 0.066 | 79 | 1946-2024 | within range |
 
 See `calibration-source-ranges-v4.md` for the generated source-range appendix.

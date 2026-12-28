@@ -12,7 +12,7 @@
   "legislativeInput": "data/external/legislative/simulation-campaign-v21-paper.csv",
   "legislativeInputSha256": "554c92f6be3c1ccfc7b2635d6588b790101b6be1d50badc5b537b97c0851fcbe",
   "artifacts": [
-    {"path": "reports/mechanism-ablation-v2.csv", "sha256": "f47e5ce7e04c10d4fcb55acc6499cd58a44c6db605e049a60601da8a52ed4fcb"},
-    {"path": "reports/mechanism-ablation-v2.md", "sha256": "ae3705d459bee2fe92914f2d101d399f6472bf336db2ffc0fc38c1d9ef92ec64"}
+    {"path": "reports/mechanism-ablation-v2.csv", "sha256": "b59f54693695f58b5525ca670ef3e19c77780e89aa0e9e38ef4f97e2db2eb2d8"},
+    {"path": "reports/mechanism-ablation-v2.md", "sha256": "6adac344af8ec8b8b5b9890a537a55891cf03f3f2d9b35e30d02bd946bc5f5e7"}
   ]
 }

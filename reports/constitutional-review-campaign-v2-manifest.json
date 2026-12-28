@@ -12,7 +12,7 @@
   "legislativeInput": "data/external/legislative/simulation-campaign-v21-paper.csv",
   "legislativeInputSha256": "554c92f6be3c1ccfc7b2635d6588b790101b6be1d50badc5b537b97c0851fcbe",
   "artifacts": [
-    {"path": "reports/constitutional-review-campaign-v2.csv", "sha256": "7ba787af5a1143fad528859c2f929a28a136529da36484ceaa45ed7606f09f8c"},
-    {"path": "reports/constitutional-review-campaign-v2.md", "sha256": "0c7daff2c7b87cdb3e1a37601e09bcdf542fa600aa0092d3f2c71fd000621d63"}
+    {"path": "reports/constitutional-review-campaign-v2.csv", "sha256": "00a72c30ba1fe623c043d8e7c4cd8d3d71b8f0281aafe1dda4aee2064a0f497a"},
+    {"path": "reports/constitutional-review-campaign-v2.md", "sha256": "0dd878d67cc9ec0077e5f5d92cb20518885b3d3a156fd24bd214646ae713bfdf"}
   ]
 }

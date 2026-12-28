@@ -247,7 +247,8 @@ def main() -> None:
         targets += sorted((checkout / "paper" / "tables").glob("*.tex"))
         targets += sorted((checkout / "paper" / "figures").glob("*.tex"))
         before = {path.relative_to(checkout): hashlib.sha256(path.read_bytes()).hexdigest() for path in targets}
-        run(["make", "test", "campaign-v0", "campaign-v1", "campaign-v2", "diagnostics", "paper-strict-check", "replication-package"], checkout)
+        run(["make", "test", "campaign-v0", "campaign-v1", "campaign-v2", "diagnostics",
+             "emergency-replay", "expert-review-check", "paper-strict-check", "replication-package"], checkout)
         changed = [str(path) for path, digest in before.items() if not (checkout / path).exists() or hashlib.sha256((checkout / path).read_bytes()).hexdigest() != digest]
         if changed:
             raise SystemExit("Extracted archive does not reproduce frozen analytic outputs: " + ", ".join(changed))
@@ -269,11 +270,12 @@ def main() -> None:
         targets += sorted((checkout / "paper" / "tables").glob("*.tex"))
         targets += sorted((checkout / "paper" / "figures").glob("*.tex"))
         before = {path.relative_to(checkout): hashlib.sha256(path.read_bytes()).hexdigest() for path in targets}
-        run(["make", "test", "paper"], checkout)
+        run(["make", "test", "campaign-v0", "campaign-v1", "campaign-v2", "diagnostics",
+             "emergency-replay", "expert-review-check", "paper"], checkout)
         changed = [str(path) for path, digest in before.items() if not (checkout / path).exists() or hashlib.sha256((checkout / path).read_bytes()).hexdigest() != digest]
         if changed:
             raise SystemExit("Anonymous rebuild changed frozen analytic outputs: " + ", ".join(changed))
-        print("Extracted anonymous archive test and manuscript rebuild passed.")
+        print(f"Extracted anonymous simulation, historical replay and paper rebuild passed ({len(before)} outputs matched).")
     check_split_archives(
         anonymous,
         ROOT / "dist" / "constitutional-review-anonymous-manuscript.zip",

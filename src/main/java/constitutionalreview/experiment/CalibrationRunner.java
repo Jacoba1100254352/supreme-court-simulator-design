@@ -100,17 +100,17 @@ public final class CalibrationRunner
 		add(targets, current, "current-paid-cfr-stage", "Paid cert-style petitions should expose a separate court-requested-response stage rather than a one-step grant draw.", "paidCfrRequestRate", "cfrRate_paid", "loose_calibration", 0.01, 0.12, 0.02, "scotus-certiorari-docketed-cohort-ot2023", dataset);
 		add(targets, current, "current-ifp-cfr-stage", "IFP cert-style petitions should expose a lower-frequency court-requested-response stage.", "ifpCfrRequestRate", "cfrRate_ifp", "loose_calibration", 0.00, 0.08, 0.02, "scotus-certiorari-docketed-cohort-ot2023", dataset);
 		add(targets, current, "current-cvsg-stage", "CVSG requests should remain a rare petition-level transition within the certiorari pathway.", "cvsgRequestRate", "cvsgRequestRate", "loose_calibration", 0.00, 0.02, 0.005, "scotus-certiorari-docketed-cohort-ot2023", dataset);
-		add(targets, current, "current-emergency-applications", "Emergency applications should be present but bounded in the current-like docket; the source denominator is Journal orders, not generated filed matters.", "emergencyStayDocketRate", "emergencyStayDocketRate", "proxy_sanity_check", 0.00, 0.22, 0.20, "shadow-docket-database", dataset);
-		add(targets, current, "current-emergency-orders", "Emergency orders should be observable but not universal.", "emergencyOrderRate", "emergencyOrderRate", "loose_calibration", 0.03, 0.60, 0.45, "hlr-emergency", dataset);
-		add(targets, current, "current-emergency-grant-conditional", "Emergency grants should be interpreted on an emergency-order denominator before comparison with application-grant studies.", "emergencyGrantConditionalRate", "noncapitalGrantRate_overall", "loose_calibration", 0.12, 0.38, 0.12, "deep-research-tables-2026", dataset);
+		add(targets, current, "current-emergency-applications", "Stay-docket share among generated matters. Journal actions have a different denominator.", "emergencyStayDocketRate", "model-current-emergency-applications", "mechanism_sanity_check", 0.00, 0.22, 0.20, "model-emergency-fallback", dataset);
+		add(targets, current, "current-emergency-orders", "Emergency procedure incidence among generated matters. The source order-rate series counts grants per application.", "emergencyOrderRate", "model-current-emergency-orders", "mechanism_sanity_check", 0.03, 0.60, 0.45, "model-emergency-fallback", dataset);
+		add(targets, current, "current-emergency-grant-conditional", "Interim relief among all simulated emergency triggers, including procedural stages.", "emergencyGrantConditionalRate", "model-current-emergency-grant-conditional", "mechanism_sanity_check", 0.12, 0.38, 0.12, "model-emergency-fallback", dataset);
 		add(targets, current, "current-recusal", "Justice-case recusals should be rare.", "recusalRate", "recusalRate", "strict_validation", 0.00, 0.06, 0.02, "epstein-recusal", dataset);
-		add(targets, current, "current-shadow-abuse", "Open emergency procedure creates measurable but bounded shadow-docket abuse.", "shadowDocketAbuse", "shadowDocketAbuse", "loose_calibration", 0.05, 0.60, 0.05, "shadow-docket-database", dataset);
+		add(targets, current, "current-shadow-abuse", "Model irregularity under open procedure. Public disagreement is a separate observable.", "shadowDocketAbuse", "model-current-shadow-abuse", "mechanism_sanity_check", 0.05, 0.60, 0.05, "model-emergency-fallback", dataset);
 		add(targets, current, "current-precedent-stability", "Precedent stability remains high enough for a stress-inclusive docket with screened and emergency matters.", "precedentStability", "precedentStability", "loose_calibration", 0.55, 1.00, 0.18, "scdb-formal-precedent", dataset);
 		add(targets, current, "current-statutory-stability", "Statutory stability remains in a source-derived post-review band.", "statutoryStability", "statutoryStability", "loose_calibration", 0.40, 1.00, 0.22, "scdb-unconstitutionality", dataset);
 		add(targets, current, "current-compliance", "Interbranch compliance stays above a low-conflict floor.", "interbranchCompliance", "statutoryStability", "proxy_sanity_check", 0.30, 1.00, 0.42, "hlr-emergency", dataset);
-		add(targets, commission, "commission-partisan-alignment", "Commission appointments should keep partisan alignment low.", "partisanAlignment", "shadowDocketAbuse", "proxy_sanity_check", 0.00, 0.18, 0.08, "hlr-voting-alignments", dataset);
-		add(targets, emergency, "emergency-restraint-shadow", "No-relief-without-merits should sharply suppress shadow-docket abuse.", "shadowDocketAbuse", "shadowDocketAbuse", "mechanism_sanity_check", 0.00, 0.10, 0.00, "shadow-docket-database", dataset);
-		add(targets, emergency, "emergency-restraint-merits-timing", "Emergency-restraint designs should convert urgent matters into merits acceleration.", "meritsAccelerationRate", "emergencyOrderRate", "mechanism_sanity_check", 0.10, 0.75, 0.36, "hlr-emergency", dataset);
+		add(targets, commission, "commission-partisan-alignment", "Commission alignment has no measured counterpart in emergency disagreements.", "partisanAlignment", "model-commission-partisan-alignment", "mechanism_sanity_check", 0.00, 0.18, 0.08, "model-emergency-fallback", dataset);
+		add(targets, emergency, "emergency-restraint-shadow", "Internal irregularity check under the no-interim-relief rule.", "shadowDocketAbuse", "model-emergency-restraint-shadow", "mechanism_sanity_check", 0.00, 0.10, 0.00, "model-emergency-fallback", dataset);
+		add(targets, emergency, "emergency-restraint-merits-timing", "Internal check on acceleration. The model separates scheduling from relief.", "meritsAccelerationRate", "model-emergency-restraint-merits-timing", "mechanism_sanity_check", 0.10, 0.75, 0.36, "model-emergency-fallback", dataset);
 		add(targets, override, "override-attempts", "Override designs should produce observable but not constant override attempts.", "overrideAttemptRate", "invalidationRate", "proxy_sanity_check", 0.00, 0.35, 0.18, "scdb-unconstitutionality", dataset);
 		return targets;
 	}
@@ -194,6 +194,12 @@ public final class CalibrationRunner
 						"Normalized Supreme Court simulator research-table source register",
 						"data/calibration/supreme-court-research-2026/source-register.csv",
 						"Preserves named-source rows from the 2026 markdown-table reports, including certiorari CFR/CVSG, emergency applications, comparative access paths, lower-court compliance, and repeat-player evidence."
+				),
+				new CalibrationSource(
+						"model-emergency-fallback",
+						"Internal diagnostic ranges",
+						"src/main/java/constitutionalreview/experiment/CalibrationRunner.java",
+						"Uses the original fallback bounds when observed denominators or constructs differ."
 				),
 				new CalibrationSource(
 						"model-docket-mix-prior",
@@ -367,7 +373,7 @@ public final class CalibrationRunner
 		long passed = targets.stream().filter(CalibrationTarget::pass).count();
 		StringBuilder builder = new StringBuilder();
 		builder.append("# Historical Calibration Baseline v4\n\n");
-		builder.append("Empirical plausibility checks for the constitutional-review simulator. Target ranges are computed from normalized source observations and widened by metric-specific model tolerances; they remain calibration guardrails, not validation.\n\n");
+		builder.append("This diagnostic combines source ranges widened by tolerances with internal model bounds. The emergency mechanism checks use only the original fallback bounds. A pass records range membership and supplies no out-of-sample accuracy estimate.\n\n");
 		builder.append("## Run Configuration\n\n");
 		builder.append("- runs: ").append(runs).append('\n');
 		builder.append("- cases per run: ").append(casesPerRun).append('\n');

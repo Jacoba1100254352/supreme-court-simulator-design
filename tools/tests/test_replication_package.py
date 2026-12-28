@@ -44,6 +44,7 @@ class ArchiveTests(unittest.TestCase):
         for name in ["docs/.env", "data/.env.production", "data/raw/source.txt", "tools/key.pem", "docs/.netrc", "tools/__pycache__/x.pyc", "docs/credentials.local.json"]:
             self.assertTrue(excluded_name(name), name)
         self.assertFalse(excluded_name("docs/.env.example"))
+        self.assertTrue(excluded_name("docs/submission-readiness.md"))
         self.assertFalse(excluded_name("data/benchmarks/input.csv"))
 
     def test_symbolic_link_not_followed(self):

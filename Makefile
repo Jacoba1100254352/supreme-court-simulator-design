@@ -64,7 +64,10 @@ seed-robustness: build
 mechanism-ablation: build
 	java $(JAVA_PROPS) -cp out/main constitutionalreview.Main --mechanism-ablation --runs 60 --cases 48 --seed 20260501 --output-dir reports $(PAPER_ARGS) $(ARGS)
 
-.PHONY: paired-emergency
+.PHONY: paired-emergency emergency-replay
+emergency-replay:
+	python3 tools/emergency_replay/replay.py
+
 paired-emergency: build
 	java -Xmx768m -cp out/main constitutionalreview.experiment.EmergencyStudy "$(PAPER_LEGISLATIVE_INPUT)" out/emergency-study 13
 	python3 tools/analyze_emergency_study.py

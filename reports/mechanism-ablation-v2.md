@@ -17,28 +17,28 @@ Positive deltas improve higher-better metrics. Negative deltas improve lower-bet
 
 | Mechanism | Base -> Variant | Directional | Legal | Rights | Shadow | Conflict | Lower-court compliance | LC resistance | Enforcement | Gov. noncomp. | Emerg. opp. | Emerg. downstream | Precedent durability | Admin cost |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Invalidation threshold | `current-us-like` -> `supermajority-review` | 0.017 | 0.026 | -0.025 | -0.225 | -0.042 | 0.023 | -0.011 | 0.007 | -0.043 | -0.171 | -0.061 | 0.090 | 0.039 |
-| Emergency restraint | `current-us-like` -> `emergency-restraint-court` | 0.015 | -0.016 | -0.002 | -0.314 | -0.042 | 0.031 | -0.016 | 0.017 | -0.035 | -0.226 | -0.113 | 0.009 | 0.082 |
-| Term regularization | `current-us-like` -> `term-limited-balanced` | 0.014 | 0.009 | -0.017 | -0.215 | -0.043 | 0.024 | -0.011 | 0.010 | -0.037 | -0.155 | -0.082 | 0.047 | 0.042 |
-| Automatic merits follow-up | `current-us-like` -> `automatic-merits-follow-up` | 0.011 | -0.018 | -0.005 | -0.301 | -0.044 | 0.031 | -0.016 | 0.016 | -0.035 | -0.206 | -0.111 | 0.002 | 0.096 |
-| Mandatory written emergency reasoning | `current-us-like` -> `mandatory-written-emergency-reasoning` | 0.010 | 0.016 | -0.022 | -0.249 | -0.041 | 0.022 | -0.010 | 0.009 | -0.033 | -0.183 | -0.064 | 0.065 | 0.080 |
-| Recusal and emergency process | `current-us-like` -> `recusal-and-emergency-reform` | 0.009 | 0.008 | -0.017 | -0.214 | -0.041 | 0.021 | -0.011 | 0.010 | -0.031 | -0.156 | -0.081 | 0.047 | 0.070 |
-| Appointment screening | `current-us-like` -> `nonpartisan-commission` | 0.009 | 0.004 | -0.016 | -0.213 | -0.037 | 0.021 | -0.011 | 0.010 | -0.030 | -0.155 | -0.079 | 0.039 | 0.065 |
-| Emergency integrity bundle | `current-us-like` -> `emergency-integrity-package` | 0.008 | -0.017 | -0.000 | -0.302 | -0.041 | 0.030 | -0.016 | 0.017 | -0.029 | -0.205 | -0.112 | 0.006 | 0.121 |
-| Strong recusal enforcement | `current-us-like` -> `strong-recusal-enforcement` | 0.007 | 0.006 | -0.019 | -0.218 | -0.041 | 0.023 | -0.011 | 0.010 | -0.035 | -0.156 | -0.081 | 0.042 | 0.086 |
-| Constitutional remand | `nonpartisan-commission` -> `constitutional-remand` | 0.004 | 0.036 | -0.001 | -0.001 | -0.001 | 0.020 | -0.037 | 0.020 | -0.005 | 0.000 | -0.001 | 0.064 | 0.094 |
-| Public-interest litigation filter | `nonpartisan-commission` -> `public-interest-litigation-filter` | 0.002 | 0.007 | 0.006 | -0.002 | -0.004 | 0.002 | -0.000 | 0.000 | -0.001 | -0.000 | -0.003 | 0.015 | 0.024 |
-| Accountability election | `nonpartisan-commission` -> `accountability-retention-court` | -0.000 | 0.003 | -0.011 | -0.004 | 0.013 | 0.003 | -0.001 | 0.001 | -0.007 | -0.000 | -0.004 | 0.002 | -0.001 |
-| Jurisdiction-stripping constraints | `term-limited-balanced` -> `jurisdiction-stripping-constraints` | -0.003 | -0.004 | -0.000 | 0.001 | 0.014 | 0.000 | 0.000 | 0.030 | 0.012 | -0.000 | 0.001 | 0.001 | 0.021 |
-| Remand and override-window bundle | `term-limited-balanced` -> `remand-override-window-package` | -0.003 | 0.043 | -0.006 | -0.030 | 0.003 | 0.017 | -0.035 | 0.020 | 0.002 | -0.026 | 0.020 | 0.084 | 0.149 |
-| Panel routing | `term-limited-balanced` -> `panel-en-banc` | -0.003 | 0.002 | 0.001 | 0.000 | -0.000 | 0.002 | -0.001 | 0.000 | -0.007 | 0.000 | 0.001 | 0.009 | 0.038 |
-| Randomized merits panels | `term-limited-balanced` -> `randomized-merits-panels` | -0.006 | 0.001 | 0.002 | 0.001 | -0.000 | 0.000 | -0.000 | 0.000 | 0.000 | 0.001 | 0.000 | 0.006 | 0.046 |
-| Constitutional council | `nonpartisan-commission` -> `constitutional-council` | -0.006 | 0.011 | -0.000 | -0.002 | 0.015 | 0.007 | -0.002 | 0.045 | 0.002 | -0.000 | -0.002 | 0.017 | 0.082 |
-| Court expansion | `term-limited-balanced` -> `expanded-court-fifteen` | -0.006 | -0.000 | 0.001 | 0.001 | 0.001 | 0.000 | -0.000 | -0.000 | -0.005 | 0.000 | 0.001 | -0.009 | 0.036 |
-| Legislative override window | `term-limited-balanced` -> `legislative-override-window` | -0.007 | -0.005 | 0.003 | 0.000 | 0.023 | -0.003 | 0.001 | 0.002 | 0.011 | 0.000 | 0.001 | -0.002 | 0.030 |
-| Judicial electorate selection | `nonpartisan-commission` -> `judicial-electorate-selection` | -0.008 | 0.003 | -0.001 | 0.001 | 0.000 | -0.000 | 0.000 | -0.000 | 0.004 | 0.000 | 0.000 | 0.008 | 0.063 |
-| Council with concrete-review backstop | `nonpartisan-commission` -> `council-concrete-hybrid` | -0.008 | 0.015 | 0.004 | -0.000 | 0.016 | 0.006 | -0.001 | 0.046 | 0.008 | 0.001 | -0.001 | 0.026 | 0.100 |
-| Panel and jurisdiction safeguards | `term-limited-balanced` -> `panel-jurisdiction-safeguards` | -0.008 | 0.012 | -0.010 | -0.007 | 0.012 | -0.002 | 0.002 | 0.027 | 0.010 | -0.015 | 0.022 | 0.040 | 0.070 |
-| Legislative override | `term-limited-balanced` -> `legislative-override` | -0.009 | -0.009 | 0.002 | 0.001 | 0.027 | -0.006 | 0.002 | 0.001 | 0.019 | 0.000 | 0.001 | -0.003 | 0.031 |
-| Cross-checking court | `nonpartisan-commission` -> `cross-checking-courts` | -0.013 | 0.024 | -0.029 | -0.008 | 0.018 | 0.008 | -0.019 | 0.017 | -0.004 | -0.014 | 0.020 | 0.063 | 0.084 |
-| Dual-court filter | `nonpartisan-commission` -> `dual-supreme-courts` | -0.030 | -0.024 | -0.004 | -0.008 | 0.029 | -0.010 | 0.004 | -0.003 | 0.011 | -0.015 | 0.020 | -0.040 | 0.119 |
+| Invalidation threshold | `current-us-like` -> `supermajority-review` | 0.017 | 0.025 | -0.025 | -0.225 | -0.041 | 0.022 | -0.010 | 0.008 | -0.040 | -0.170 | -0.071 | 0.091 | 0.040 |
+| Emergency restraint | `current-us-like` -> `emergency-restraint-court` | 0.015 | -0.018 | -0.000 | -0.314 | -0.036 | 0.028 | -0.015 | 0.017 | -0.017 | -0.224 | -0.156 | 0.013 | 0.084 |
+| Term regularization | `current-us-like` -> `term-limited-balanced` | 0.014 | 0.009 | -0.018 | -0.214 | -0.042 | 0.022 | -0.010 | 0.010 | -0.029 | -0.154 | -0.103 | 0.049 | 0.042 |
+| Automatic merits follow-up | `current-us-like` -> `automatic-merits-follow-up` | 0.012 | -0.018 | -0.003 | -0.301 | -0.044 | 0.030 | -0.015 | 0.017 | -0.029 | -0.205 | -0.144 | 0.006 | 0.097 |
+| Mandatory written emergency reasoning | `current-us-like` -> `mandatory-written-emergency-reasoning` | 0.010 | 0.015 | -0.022 | -0.249 | -0.040 | 0.022 | -0.010 | 0.009 | -0.029 | -0.182 | -0.077 | 0.066 | 0.080 |
+| Recusal and emergency process | `current-us-like` -> `recusal-and-emergency-reform` | 0.009 | 0.009 | -0.017 | -0.212 | -0.039 | 0.020 | -0.010 | 0.009 | -0.024 | -0.155 | -0.102 | 0.052 | 0.071 |
+| Emergency integrity bundle | `current-us-like` -> `emergency-integrity-package` | 0.009 | -0.017 | -0.000 | -0.302 | -0.044 | 0.031 | -0.016 | 0.017 | -0.033 | -0.205 | -0.145 | 0.008 | 0.120 |
+| Appointment screening | `current-us-like` -> `nonpartisan-commission` | 0.009 | 0.004 | -0.016 | -0.211 | -0.035 | 0.019 | -0.010 | 0.010 | -0.021 | -0.154 | -0.100 | 0.043 | 0.066 |
+| Strong recusal enforcement | `current-us-like` -> `strong-recusal-enforcement` | 0.006 | 0.004 | -0.017 | -0.216 | -0.037 | 0.020 | -0.010 | 0.010 | -0.026 | -0.155 | -0.102 | 0.041 | 0.087 |
+| Constitutional remand | `nonpartisan-commission` -> `constitutional-remand` | 0.004 | 0.037 | -0.002 | -0.001 | -0.002 | 0.020 | -0.037 | 0.020 | -0.006 | 0.000 | -0.002 | 0.065 | 0.093 |
+| Public-interest litigation filter | `nonpartisan-commission` -> `public-interest-litigation-filter` | 0.002 | 0.007 | 0.006 | -0.001 | -0.003 | 0.002 | -0.001 | 0.000 | -0.003 | 0.000 | -0.002 | 0.016 | 0.025 |
+| Accountability election | `nonpartisan-commission` -> `accountability-retention-court` | -0.000 | 0.003 | -0.010 | -0.003 | 0.013 | 0.002 | -0.001 | 0.001 | -0.004 | -0.000 | -0.004 | 0.003 | -0.001 |
+| Remand and override-window bundle | `term-limited-balanced` -> `remand-override-window-package` | -0.003 | 0.043 | -0.006 | -0.031 | 0.002 | 0.018 | -0.036 | 0.020 | -0.002 | -0.026 | 0.029 | 0.083 | 0.150 |
+| Panel routing | `term-limited-balanced` -> `panel-en-banc` | -0.003 | 0.003 | 0.001 | 0.000 | -0.000 | 0.001 | -0.001 | 0.000 | -0.008 | 0.000 | 0.001 | 0.009 | 0.038 |
+| Jurisdiction-stripping constraints | `term-limited-balanced` -> `jurisdiction-stripping-constraints` | -0.004 | -0.005 | 0.000 | 0.001 | 0.015 | -0.001 | 0.001 | 0.030 | 0.016 | -0.000 | 0.001 | -0.001 | 0.022 |
+| Randomized merits panels | `term-limited-balanced` -> `randomized-merits-panels` | -0.005 | 0.002 | 0.002 | 0.001 | -0.001 | 0.000 | -0.000 | 0.000 | -0.000 | 0.001 | 0.001 | 0.007 | 0.045 |
+| Constitutional council | `nonpartisan-commission` -> `constitutional-council` | -0.006 | 0.012 | -0.001 | -0.002 | 0.015 | 0.007 | -0.002 | 0.045 | 0.001 | -0.000 | -0.002 | 0.019 | 0.082 |
+| Court expansion | `term-limited-balanced` -> `expanded-court-fifteen` | -0.006 | 0.000 | -0.000 | 0.001 | -0.001 | 0.000 | -0.000 | -0.000 | -0.003 | -0.000 | 0.002 | -0.008 | 0.035 |
+| Legislative override window | `term-limited-balanced` -> `legislative-override-window` | -0.007 | -0.006 | 0.003 | 0.001 | 0.023 | -0.003 | 0.001 | 0.002 | 0.010 | 0.000 | 0.001 | -0.003 | 0.030 |
+| Legislative override | `term-limited-balanced` -> `legislative-override` | -0.007 | -0.006 | 0.002 | -0.000 | 0.024 | -0.004 | 0.001 | 0.001 | 0.012 | 0.001 | -0.000 | -0.000 | 0.030 |
+| Judicial electorate selection | `nonpartisan-commission` -> `judicial-electorate-selection` | -0.007 | 0.004 | -0.001 | 0.002 | 0.000 | 0.000 | -0.000 | -0.000 | -0.001 | 0.000 | 0.001 | 0.008 | 0.064 |
+| Council with concrete-review backstop | `nonpartisan-commission` -> `council-concrete-hybrid` | -0.008 | 0.015 | 0.004 | 0.001 | 0.017 | 0.005 | -0.001 | 0.046 | 0.010 | 0.001 | -0.002 | 0.027 | 0.100 |
+| Panel and jurisdiction safeguards | `term-limited-balanced` -> `panel-jurisdiction-safeguards` | -0.008 | 0.011 | -0.009 | -0.007 | 0.012 | -0.002 | 0.001 | 0.027 | 0.008 | -0.015 | 0.035 | 0.039 | 0.071 |
+| Cross-checking court | `nonpartisan-commission` -> `cross-checking-courts` | -0.013 | 0.025 | -0.030 | -0.010 | 0.015 | 0.009 | -0.020 | 0.017 | -0.010 | -0.015 | 0.031 | 0.062 | 0.083 |
+| Dual-court filter | `nonpartisan-commission` -> `dual-supreme-courts` | -0.030 | -0.024 | -0.004 | -0.010 | 0.028 | -0.008 | 0.002 | -0.003 | 0.001 | -0.016 | 0.032 | -0.043 | 0.119 |

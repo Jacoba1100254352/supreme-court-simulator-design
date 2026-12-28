@@ -68,6 +68,7 @@ INCLUDE_PATHS = [
     "tools/import_deep_research_synthesis.py",
     "tools/refresh_calibration_sources.py",
     "tools/analyze_emergency_study.py",
+    "tools/emergency_replay",
 ]
 
 REQUIRED_CONTENTS = {

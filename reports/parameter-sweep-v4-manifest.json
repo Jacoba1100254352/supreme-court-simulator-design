@@ -12,9 +12,9 @@
   "legislativeInput": "data/external/legislative/simulation-campaign-v21-paper.csv",
   "legislativeInputSha256": "554c92f6be3c1ccfc7b2635d6588b790101b6be1d50badc5b537b97c0851fcbe",
   "artifacts": [
-    {"path": "reports/parameter-sweep-v4.csv", "sha256": "1e61989b83a6b8f20d87e220672be765ebcc101eec14ff3bd0bdf4047efaa160"},
-    {"path": "reports/parameter-sweep-v4.md", "sha256": "37d680da61f157e868acf1421643eac46fdb268c0b2e8b7998949ee0442ce4b0"},
-    {"path": "reports/parameter-sweep-drivers-v4.csv", "sha256": "7025be713d25e4478f8913984a951746285812b6a81f3e0a149ea6a9427a5340"},
-    {"path": "reports/parameter-sweep-drivers-v4.md", "sha256": "110109a2c3bc53827c822c0be80375c28570557f0b392fa60b1021a827903252"}
+    {"path": "reports/parameter-sweep-v4.csv", "sha256": "e8a10787b5bf4bcf96065f064844802a3e9700e4cbbdbccac969b8ba56307ead"},
+    {"path": "reports/parameter-sweep-v4.md", "sha256": "9dfb9b7e7ec84b8529e4070b0c95a1eff700ce2f023cc48286cb4c9620e4852d"},
+    {"path": "reports/parameter-sweep-drivers-v4.csv", "sha256": "41f0cff5a5bb3eb7abd32eee28cb22225b7d62eca4abbba91dc942277e74ff73"},
+    {"path": "reports/parameter-sweep-drivers-v4.md", "sha256": "2f1866d1ef79776032fc6bf15efc19a41455f8e693978849d6d9df8f9fc380b0"}
   ]
 }
