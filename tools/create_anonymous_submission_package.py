@@ -39,6 +39,7 @@ INCLUDE_PATHS = [
     "paper/technical-supplement.pdf",
     "paper/references.bib",
     "paper/source-audit.csv",
+    "paper/emergency-estimates.csv",
     "paper/figures",
     "paper/tables",
     "paper/figure-exports",
@@ -79,6 +80,11 @@ REQUIRED_CONTENTS = {
     "paper/technical-supplement.tex",
     "paper/technical-supplement.pdf",
     "paper/tables/model_weights.tex",
+    "paper/scripts/emergency_exhibits.py",
+    "paper/figures/score_credits.tex",
+    "paper/tables/primary_contrasts.tex",
+    "paper/emergency-estimates.csv",
+    "reports/emergency-penalty-thresholds-v1.csv",
     "data/review/expert-legal-coding-v1/manifest.json",
     "data/review/expert-legal-coding-v1/reviewer-a-template.csv",
     "data/review/expert-legal-coding-v1/reviewer-b-template.csv",
@@ -402,6 +408,7 @@ def is_manuscript_file(path: Path) -> bool:
         "paper/emergency-review-constitutional-court-design.tex",
         "paper/references.bib",
         "paper/source-audit.csv",
+        "paper/emergency-estimates.csv",
         "paper/README.md",
     }:
         return True

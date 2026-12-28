@@ -20,6 +20,13 @@ TOOL_DIRS = [
 
 FIGURES = [
     (
+        "score_credits",
+        "How direct credits change mean disruption",
+        "Across 780 paired simulations, larger credits produce more negative differences. "
+        "All three rules retain reductions at zero credits. Writing alone approaches zero. "
+        "The shaded band spans minus 0.010 to plus 0.010. Generated from simulation data with AI-assisted code.",
+    ),
+    (
         "model_flow",
         "Simulation state-transition flowchart",
         "Flowchart showing filed universe, access path, admission screen, screen-out, settlement, emergency route, merits route, decision, post-decision response, and output diagnostics.",

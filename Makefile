@@ -112,12 +112,14 @@ diagnostics: calibrate seed-robustness mechanism-ablation paired-emergency param
 
 paper-figures: validation-dashboards
 	python3 paper/scripts/generate_figures.py
+	python3 -B paper/scripts/emergency_exhibits.py
 
 paper-figure-files: paper-figures
 	python3 paper/scripts/export_figures.py
 
 paper-artifacts-check: cumulative-emergency-check
 	python3 paper/scripts/verify_paper_artifacts.py
+	python3 -B paper/scripts/emergency_exhibits.py --check
 	python3 -B tools/prepare_expert_review.py --check
 
 paper-pdf-freshness-check:
